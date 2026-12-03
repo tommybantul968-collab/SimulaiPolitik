@@ -51,111 +51,96 @@
             position: relative;
             overflow: hidden;
         }
-        #rotate-overlay { display: none; }
-        @media screen and (orientation: portrait) and (max-width: 768px) {
-            #rotate-overlay { display: flex; }
-            #game-shell { display: none; }
-        }
-        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
         ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); }
         ::-webkit-scrollbar-thumb { background: #475569; border-radius: 9999px; }
-        @keyframes floatPhone { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-90deg); } }
-        @keyframes fadeInScale { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+        @keyframes fadeInScale { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
         @keyframes pulseGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.35); } 50% { box-shadow: 0 0 18px 2px rgba(251, 191, 36, 0.25); } }
         .animate-panel { animation: fadeInScale 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
         .pulse-glow { animation: pulseGlow 2.4s infinite; }
-        .btn-game { transition: transform 0.1s ease, filter 0.15s ease, border-color 0.15s ease; }
-        .btn-game:active:not(:disabled) { transform: scale(0.96); }
-        .kpu-stamp { border: 3px double #EF4444; color: #EF4444; transform: rotate(-4deg); font-family: 'Plus Jakarta Sans', sans-serif; letter-spacing: 0.08em; }
-        .mk-stamp { border: 3px double #F59E0B; color: #F59E0B; transform: rotate(-3deg); font-family: 'Plus Jakarta Sans', sans-serif; letter-spacing: 0.08em; }
+        .btn-game { transition: transform 0.1s ease, filter 0.15s ease, border-color 0.15s ease; touch-action: manipulation; }
+        .btn-game:active:not(:disabled) { transform: scale(0.97); }
+        .kpu-stamp { border: 3px double #EF4444; color: #EF4444; transform: rotate(-3deg); font-family: 'Plus Jakarta Sans', sans-serif; letter-spacing: 0.06em; }
+        .mk-stamp { border: 3px double #F59E0B; color: #F59E0B; transform: rotate(-2deg); font-family: 'Plus Jakarta Sans', sans-serif; letter-spacing: 0.06em; }
         .bg-monument { background-image: linear-gradient(to bottom, rgba(11, 17, 32, 0.72), rgba(11, 17, 32, 0.94)); }
     </style>
 </head>
 <body>
 
-<!-- PORTRAIT PROMPT -->
-<div id="rotate-overlay" class="fixed inset-0 z-50 bg-slate-950 text-white flex-col items-center justify-center p-6 text-center">
-    <div class="w-16 h-16 rounded-2xl bg-red-900/40 border border-red-500/40 flex items-center justify-center mb-4">
-        <svg class="w-9 h-9 text-amber-400" style="animation: floatPhone 2s ease-in-out infinite;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="6" y="2" width="12" height="20" rx="2" ry="2"></rect>
-            <line x1="12" y1="18" x2="12.01" y2="18"></line>
-        </svg>
-    </div>
-    <h2 class="font-display font-extrabold text-lg text-amber-400">Putar Perangkat ke Mode Landscape</h2>
-    <p class="text-xs text-slate-300 mt-2 max-w-xs leading-relaxed">
-        <strong>SIMULASI PEMILU RI</strong> dirancang dalam tampilan mendatar (Landscape) agar peta politik, dialog warga, debat, dan sidang MK berjalan optimal.
-    </p>
-</div>
-
-<!-- GAME SHELL -->
+<!-- GAME SHELL (MOBILE-FIRST PORTRAIT & LANDSCAPE) -->
 <div id="game-shell">
     <!-- TOP HUD BAR -->
-    <header class="h-13 bg-gradient-to-r from-red-950 via-slate-900 to-slate-950 border-b border-slate-700/80 px-3 py-1.5 flex items-center justify-between gap-2 shrink-0 z-30 shadow-lg">
-        <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-red-600 to-red-800 border border-amber-400/50 flex items-center justify-center shrink-0 shadow">
-                <svg class="w-5 h-5 text-amber-300" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2L3 7v2h18V7l-9-5zm-7 9v7H3v2h18v-2h-2v-7h-2v7h-3v-7h-2v7H9v-7H7v7H5v-7H5z"/>
-                </svg>
-            </div>
-            <div class="truncate">
-                <div class="flex items-center gap-1.5">
-                    <span class="font-display font-extrabold text-xs tracking-wide text-white truncate">PEMILU RI</span>
-                    <span id="hud-mode-badge" class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">PILPRES RI</span>
-                    <span id="hud-period-badge" class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">Periode 1 (2024)</span>
-                    <span id="hud-pwa-status" class="hidden xl:inline-block text-[9px] font-bold px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30" title="PWA sejati dengan Service Worker & penyimpanan lokal offline">PWA Offline Ready</span>
+    <header class="bg-gradient-to-r from-red-950 via-slate-900 to-slate-950 border-b border-slate-700/80 px-2.5 sm:px-3 py-1.5 flex flex-col gap-1.5 shrink-0 z-30 shadow-lg">
+        <!-- BARIS 1: IDENTITAS & NAVIGASI -->
+        <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+                <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-gradient-to-br from-red-600 to-red-800 border border-amber-400/50 flex items-center justify-center shrink-0 shadow">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5 text-amber-300" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2L3 7v2h18V7l-9-5zm-7 9v7H3v2h18v-2h-2v-7h-2v7h-3v-7h-2v7H9v-7H7v7H5v-7H5z"/>
+                    </svg>
                 </div>
-                <p id="hud-phase-label" class="text-[10px] text-slate-300 truncate">Fase 1: Pencalonan & Partai</p>
+                <div class="truncate">
+                    <div class="flex items-center gap-1 flex-wrap">
+                        <span class="font-display font-extrabold text-[11px] sm:text-xs tracking-wide text-white">PEMILU RI</span>
+                        <span id="hud-mode-badge" class="text-[9px] sm:text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">PILPRES RI</span>
+                        <span id="hud-period-badge" class="text-[9px] sm:text-[10px] font-bold px-1.5 py-0.2 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">P1 (2024)</span>
+                        <span id="hud-pwa-status" class="hidden md:inline-block text-[9px] font-bold px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">PWA Offline</span>
+                    </div>
+                    <p id="hud-phase-label" class="text-[10px] text-slate-300 truncate">Fase 1: Pencalonan & Partai</p>
+                </div>
             </div>
+
+            <!-- DESKTOP STATS BAR -->
+            <div class="hidden lg:flex items-center gap-2 bg-slate-950/75 border border-slate-700/70 px-2.5 py-1 rounded-xl text-[11px]">
+                <div class="flex items-center gap-1 text-amber-300 font-bold" title="Kas Kampanye / APBN">
+                    💰 <span id="hud-budget-lg">Rp 2.2 T</span>
+                </div>
+                <span class="text-slate-600">|</span>
+                <div class="flex items-center gap-1 text-emerald-400 font-bold" title="Energi / Dukungan DPR">
+                    ⚡ <span id="hud-energy-lg">100/100</span>
+                </div>
+                <span class="text-slate-600">|</span>
+                <div class="flex items-center gap-1 text-sky-400 font-bold" title="Elektabilitas / Kepuasan Publik">
+                    📈 <span id="hud-electability-lg">16.5%</span>
+                </div>
+                <span class="text-slate-600">|</span>
+                <div class="flex items-center gap-1 font-bold text-yellow-400" title="Integritas / Pertumbuhan Ekonomi">
+                    🛡️ <span id="hud-integrity-lg">86%</span>
+                </div>
+            </div>
+
+            <!-- CONTEXT-AWARE NAVIGATION -->
+            <nav id="top-nav-menu" class="flex items-center gap-1 sm:gap-1.5 shrink-0"></nav>
         </div>
 
-        <div id="hud-stats-bar" class="hidden sm:flex items-center gap-2 bg-slate-950/75 border border-slate-700/70 px-2.5 py-1 rounded-xl text-[11px]">
-            <div class="flex items-center gap-1 text-amber-300 font-bold" title="Kas Kampanye / APBN">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>
-                <span id="hud-budget">Rp 2.2 T</span>
-            </div>
-            <span class="text-slate-600">|</span>
-            <div class="flex items-center gap-1 text-emerald-400 font-bold" title="Energi / Kapasitas Kerja">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-                <span id="hud-energy">100/100</span>
-            </div>
-            <span class="text-slate-600">|</span>
-            <div class="flex items-center gap-1 text-sky-400 font-bold" id="hud-electability-wrap" title="Elektabilitas / Kepuasan Publik">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
-                <span id="hud-electability">14.5%</span>
-            </div>
-            <span class="text-slate-600">|</span>
-            <div class="flex items-center gap-1 font-bold text-yellow-400" id="hud-integrity-wrap" title="Integritas & Pengaruh Politik">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                <span id="hud-integrity">85%</span>
-            </div>
+        <!-- BARIS 2: MOBILE STATS BAR (SELALU TERLIHAT DI HP & TABLET) -->
+        <div class="grid grid-cols-4 gap-1 lg:hidden bg-slate-950/85 border border-slate-800 px-2 py-1 rounded-lg text-[10px] text-center">
+            <div class="text-amber-300 font-bold truncate" title="Kas / APBN">💰 <span id="hud-budget-sm">Rp 2.2 T</span></div>
+            <div class="text-emerald-400 font-bold truncate" title="Tenaga / DPR">⚡ <span id="hud-energy-sm">100/100</span></div>
+            <div class="text-sky-400 font-bold truncate" title="Elektabilitas / Puas">📈 <span id="hud-electability-sm">16.5%</span></div>
+            <div class="text-yellow-400 font-bold truncate" title="Integritas / Ekonomi">🛡️ <span id="hud-integrity-sm">86%</span></div>
         </div>
-
-        <!-- CONTEXT-AWARE NAVIGATION -->
-        <nav id="top-nav-menu" class="flex items-center gap-1.5 shrink-0"></nav>
     </header>
 
     <!-- TOAST NOTIFICATIONS -->
-    <div id="toast-container" class="fixed top-14 right-3 z-50 w-72 pointer-events-none flex flex-col gap-1.5"></div>
+    <div id="toast-container" class="fixed top-20 lg:top-14 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-3 z-50 w-[92vw] sm:w-72 pointer-events-none flex flex-col gap-1.5"></div>
 
-    <!-- MAIN WORKSPACE -->
-    <main id="workspace" class="flex-1 flex overflow-hidden relative bg-monument"></main>
+    <!-- MAIN WORKSPACE (SCROLLABLE DI MOBILE, FIT DI DESKTOP) -->
+    <main id="workspace" class="flex-1 flex flex-col overflow-y-auto lg:overflow-hidden relative bg-monument"></main>
 
-    <!-- UNIVERSAL MODAL -->
-    <div id="modal-overlay" class="fixed inset-0 bg-slate-950/85 backdrop-blur-xs z-40 hidden items-center justify-center p-3">
-        <div id="modal-box" class="bg-slate-900 border border-slate-700 text-slate-100 w-full max-w-4xl max-h-[90dvh] rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-panel"></div>
+    <!-- UNIVERSAL MODAL (MOBILE-FRIENDLY SHEET) -->
+    <div id="modal-overlay" class="fixed inset-0 bg-slate-950/85 backdrop-blur-xs z-40 hidden items-end sm:items-center justify-center p-0 sm:p-3">
+        <div id="modal-box" class="bg-slate-900 border-t sm:border border-slate-700 text-slate-100 w-full max-w-4xl max-h-[92dvh] sm:max-h-[88dvh] rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-panel"></div>
     </div>
 </div>
 
 <script>
     /**
      * PWA & SERVICE WORKER ARCHITECTURE ("PWA BUKAN PINTASAN")
-     * Implementasi Web App Manifest + Service Worker Offline-First Cache + IndexedDB/LocalStorage
-     * sehingga aplikasi terinstal secara mandiri (standalone) dan berjalan penuh saat offline.
      */
-    const PWA_APP_VERSION = 'pemilu-ri-v14-standalone';
+    const PWA_APP_VERSION = 'pemilu-ri-v15-mobile-pwa';
     let isOfflineMode = !navigator.onLine;
     let deferredInstallPrompt = null;
-    let swRegistered = false;
 
     (function initStandalonePWA() {
         try {
@@ -168,7 +153,7 @@
                 scope: "./",
                 display: "standalone",
                 display_override: ["standalone", "minimal-ui"],
-                orientation: "landscape",
+                orientation: "any",
                 background_color: "#090D16",
                 theme_color: "#7F1D1D",
                 description: "Aplikasi Simulasi Politik, Pemilu, Debat, Interaksi Warga & Sidang MK Indonesia (PWA Mandiri Offline).",
@@ -218,10 +203,7 @@
                 `;
                 const swBlob = new Blob([swCode], { type: 'application/javascript' });
                 const swUrl = URL.createObjectURL(swBlob);
-                navigator.serviceWorker.register(swUrl).then(() => {
-                    swRegistered = true;
-                    updateTopHUD();
-                }).catch(() => {});
+                navigator.serviceWorker.register(swUrl).catch(() => {});
             }
         } catch (e) {
             console.warn("PWA init:", e);
@@ -242,7 +224,7 @@
         window.addEventListener('offline', () => {
             isOfflineMode = true;
             updateTopHUD();
-            showToast('Mode Offline aktif. Seluruh fitur aplikasi berjalan penuh dari cache.', 'info');
+            showToast('Mode Offline aktif. Seluruh fitur berjalan penuh dari cache.', 'info');
         });
     })();
 
@@ -309,7 +291,6 @@
             setTimeout(() => this.playTone(783.99, 0.28, 'triangle', 0.25), 180);
         },
         playGavel() {
-            // Suara ketukan palu sidang MK / KPU
             this.playTone(160, 0.15, 'square', 0.35);
             setTimeout(() => this.playTone(130, 0.22, 'sawtooth', 0.3), 180);
         },
@@ -485,22 +466,16 @@
         if (personaType === 'ibu_pasar') {
             return `
                 <svg viewBox="0 0 120 120" class="w-full h-full rounded-2xl bg-gradient-to-b from-amber-700/40 via-slate-800 to-slate-950 border border-amber-400/50 shadow-lg">
-                    <!-- Latar Pasar Tradisional -->
                     <rect x="8" y="14" width="104" height="22" rx="4" fill="#B45309" opacity="0.35"/>
                     <path d="M8 36 L26 22 L44 36 L62 22 L80 36 L98 22 L112 36" fill="none" stroke="#F59E0B" stroke-width="2" opacity="0.5"/>
-                    <!-- Bahu & Kebaya/Kerudung -->
                     <path d="M22 120 C24 88, 38 80, 60 80 C82 80, 96 88, 98 120 Z" fill="#0F766E"/>
                     <path d="M35 55 C35 28, 85 28, 85 55 C85 78, 76 92, 60 94 C44 92, 35 78, 35 55 Z" fill="#115E59"/>
-                    <!-- Wajah -->
                     <ellipse cx="60" cy="56" rx="18" ry="21" fill="#F1C27D"/>
-                    <!-- Mata & Alis -->
                     <circle cx="53" cy="53" r="2.3" fill="#1E293B"/>
                     <circle cx="67" cy="53" r="2.3" fill="#1E293B"/>
                     <path d="M48 48 Q53 46 57 48" stroke="#1E293B" stroke-width="1.6" fill="none"/>
                     <path d="M63 48 Q67 46 72 48" stroke="#1E293B" stroke-width="1.6" fill="none"/>
-                    <!-- Mulut -->
                     <path d="${mouthPath}" fill="none" stroke="#7C2D12" stroke-width="2.2" stroke-linecap="round"/>
-                    <!-- Keranjang Sayur -->
                     <ellipse cx="94" cy="106" rx="16" ry="8" fill="#D97706"/>
                     <circle cx="88" cy="100" r="4" fill="#16A34A"/>
                     <circle cx="96" cy="99" r="4" fill="#DC2626"/>
@@ -509,16 +484,12 @@
         } else if (personaType === 'mahasiswa') {
             return `
                 <svg viewBox="0 0 120 120" class="w-full h-full rounded-2xl bg-gradient-to-b from-sky-800/40 via-slate-800 to-slate-950 border border-sky-400/50 shadow-lg">
-                    <!-- Latar Kampus -->
                     <rect x="18" y="16" width="84" height="30" rx="4" fill="#0284C7" opacity="0.25"/>
-                    <!-- Jaket Almamater -->
                     <path d="M22 120 C24 90, 40 82, 60 82 C80 82, 96 90, 98 120 Z" fill="#1D4ED8"/>
                     <polygon points="52,82 68,82 60,112" fill="#F8FAFC"/>
                     <rect x="53" y="68" width="14" height="16" rx="4" fill="#E0AC69"/>
-                    <!-- Wajah & Rambut Muda -->
                     <ellipse cx="60" cy="54" rx="18" ry="21" fill="#F5CBA7"/>
                     <path d="M40 50 C38 26, 82 26, 80 50 C74 40, 48 40, 40 50 Z" fill="#0F172A"/>
-                    <!-- Kacamata Modern -->
                     <rect x="46" y="49" width="11" height="8" rx="2" fill="none" stroke="#0F172A" stroke-width="1.6"/>
                     <rect x="63" y="49" width="11" height="8" rx="2" fill="none" stroke="#0F172A" stroke-width="1.6"/>
                     <line x1="57" y1="53" x2="63" y2="53" stroke="#0F172A" stroke-width="1.6"/>
@@ -530,15 +501,11 @@
         } else if (personaType === 'petani') {
             return `
                 <svg viewBox="0 0 120 120" class="w-full h-full rounded-2xl bg-gradient-to-b from-emerald-800/40 via-slate-800 to-slate-950 border border-emerald-400/50 shadow-lg">
-                    <!-- Latar Sawah & Gunung -->
                     <polygon points="10,65 42,25 75,65" fill="#065F46" opacity="0.45"/>
                     <polygon points="50,65 86,28 115,65" fill="#047857" opacity="0.45"/>
-                    <!-- Kemeja Kerja Lapangan -->
                     <path d="M22 120 C24 90, 40 82, 60 82 C80 82, 96 90, 98 120 Z" fill="#78350F"/>
                     <rect x="53" y="68" width="14" height="16" rx="4" fill="#C68642"/>
-                    <!-- Wajah -->
                     <ellipse cx="60" cy="56" rx="18" ry="20" fill="#D49A6A"/>
-                    <!-- Caping Petani -->
                     <polygon points="60,16 20,44 100,44" fill="#D97706" stroke="#92400E" stroke-width="2"/>
                     <circle cx="53" cy="54" r="2.2" fill="#1E293B"/>
                     <circle cx="67" cy="54" r="2.2" fill="#1E293B"/>
@@ -548,16 +515,13 @@
         } else if (personaType === 'hakim_mk') {
             return `
                 <svg viewBox="0 0 120 120" class="w-full h-full rounded-2xl bg-gradient-to-b from-red-900/60 via-slate-900 to-slate-950 border-2 border-amber-400 shadow-lg">
-                    <!-- Pilar Mahkamah Konstitusi -->
                     <rect x="14" y="12" width="10" height="75" fill="#FBBF24" opacity="0.25"/>
                     <rect x="96" y="12" width="10" height="75" fill="#FBBF24" opacity="0.25"/>
-                    <!-- Toga Hakim Konstitusi Merah-Hitam -->
                     <path d="M18 120 C20 86, 38 78, 60 78 C82 78, 100 86, 102 120 Z" fill="#111827"/>
                     <path d="M44 78 L60 112 L76 78 Z" fill="#991B1B"/>
                     <rect x="52" y="80" width="16" height="12" fill="#F8FAFC"/>
                     <rect x="53" y="66" width="14" height="15" rx="4" fill="#E0AC69"/>
                     <ellipse cx="60" cy="52" rx="18" ry="20" fill="#F1C27D"/>
-                    <!-- Peci Hakim -->
                     <path d="M40 41 C40 26, 80 26, 80 41 Z" fill="#090D16"/>
                     <circle cx="53" cy="51" r="2.2" fill="#1E293B"/>
                     <circle cx="67" cy="51" r="2.2" fill="#1E293B"/>
@@ -565,7 +529,6 @@
                 </svg>
             `;
         }
-        // Default: Tokoh Masyarakat / Panelis
         return `
             <svg viewBox="0 0 120 120" class="w-full h-full rounded-2xl bg-gradient-to-b from-amber-900/40 via-slate-800 to-slate-950 border border-amber-400/50 shadow-lg">
                 <path d="M22 120 C24 90, 40 82, 60 82 C80 82, 96 90, 98 120 Z" fill="#334155"/>
@@ -580,13 +543,13 @@
     }
 
     /**
-     * DIALOG WARGA INTERAKTIF DENGAN VISUAL & KONTEKS NYATA
+     * DIALOG WARGA INTERAKTIF DENGAN VISUAL REALISTIS
      */
     const COMMUNITY_DIALOGS = [
         {
             persona: 'ibu_pasar',
             speakerName: 'Ibu Siti Aminah (46 th)',
-            group: 'Pedagang Pasar Tradisional & Ibu Rumah Tangga',
+            group: 'Pedagang Pasar & Ibu Rumah Tangga',
             location: 'Pasar Induk Rakyat',
             openingMood: 'neutral',
             q: 'Pak/Bu Calon, setiap subuh saya belanja kulakan, harga beras, cabai, dan minyak goreng terus naik. Warga kecil susah menabung. Kalau terpilih nanti, apa langkah nyata Bapak/Ibu?',
@@ -617,7 +580,7 @@
         {
             persona: 'mahasiswa',
             speakerName: 'Dimas Pratama (22 th)',
-            group: 'Mahasiswa & Pekerja Muda Daerah',
+            group: 'Mahasiswa & Pekerja Muda',
             location: 'Balai Pemuda & Ruang Kreatif',
             openingMood: 'neutral',
             q: 'Banyak lulusan baru di daerah kami menganggur karena lowongan kerja mensyaratkan pengalaman bertahun-tahun, sementara biaya kuliah makin mahal. Apa solusi konkret Anda?',
@@ -641,7 +604,7 @@
         {
             persona: 'petani',
             speakerName: 'Pak Slamet Riyadi (54 th)',
-            group: 'Kelompok Tani & Nelayan Pesisir',
+            group: 'Kelompok Tani & Nelayan',
             location: 'Balai Desa & Lumbung Padi',
             openingMood: 'neutral',
             q: 'Setiap musim tanam tiba, pupuk bersubsidi selalu langka dan harganya melambung. Nelayan juga kesulitan solar. Bagaimana Anda membereskan masalah ini?',
@@ -670,8 +633,8 @@
     const DEBATE_SCENARIOS = [
         {
             theme: 'Ekonomi Rakyat, Lapangan Kerja & Biaya Hidup',
-            moderator: 'Dr. Aris Munandar (Moderator Debat Nasional)',
-            rivalName: 'Calon Nomor Urut 2 (Koalisi PGM)',
+            moderator: 'Dr. Aris Munandar (Moderator Debat)',
+            rivalName: 'Calon No. 2 (Koalisi PGM)',
             rounds: [
                 {
                     stage: 'Babak 1: Pemaparan Visi & Strategi Utama',
@@ -695,7 +658,7 @@
                     ]
                 },
                 {
-                    stage: 'Babak 2: Sanggahan Langsung & Adu Argumen dengan Rival',
+                    stage: 'Babak 2: Sanggahan Langsung & Adu Argumen',
                     prompt: 'Rival 2 Menyerang: "Gagasan Anda terdengar idealis di atas kertas, tetapi birokrasi kita sering bocor di lapangan! Apa jaminannya?"',
                     options: [
                         {
@@ -735,8 +698,8 @@
         },
         {
             theme: 'Pemberantasan Korupsi, Hukum & Tata Kelola Pemerintahan',
-            moderator: 'Najwa Putri, S.H. (Moderator Debat Nasional)',
-            rivalName: 'Calon Nomor Urut 3 (Poros PDP)',
+            moderator: 'Najwa Putri, S.H. (Moderator Debat)',
+            rivalName: 'Calon No. 3 (Poros PDP)',
             rounds: [
                 {
                     stage: 'Babak 1: Pemaparan Reformasi Hukum',
@@ -784,7 +747,7 @@
             desc: 'Membuktikan adanya perbedaan data formulir C.Hasil TPS dengan rekapitulasi tingkat kecamatan/kabupaten yang merugikan perolehan suara pemohon.',
             baseWinChance: 38,
             voteShiftPct: 3.8,
-            cost: 35000000000 // Rp 35 Miliar biaya tim kuasa hukum & saksi ahli
+            cost: 35000000000
         },
         {
             id: 'tsm_bansos',
@@ -792,7 +755,7 @@
             desc: 'Menghadirkan saksi fakta dan bukti audit penyaluran bantuan serta mobilisasi aparat yang memengaruhi kebebasan pemilih.',
             baseWinChance: 44,
             voteShiftPct: 4.6,
-            cost: 50000000000 // Rp 50 Miliar
+            cost: 50000000000
         },
         {
             id: 'diskualifikasi_syarat',
@@ -800,15 +763,15 @@
             desc: 'Menguji keabsahan syarat pencalonan rival serta pelanggaran kode etik penyelenggara pada masa pemungutan suara.',
             baseWinChance: 30,
             voteShiftPct: 5.2,
-            cost: 45000000000 // Rp 45 Miliar
+            cost: 45000000000
         }
     ];
 
     const CAMPAIGN_ACTIONS = [
-        { id: 'blusukan', title: 'Blusukan & Dialog Masyarakat', desc: 'Temui warga secara langsung (dengan potret & dialog interaktif) untuk menyerap aspirasi.', energy: 15, costType: 'pribadi', cost: 15000000000, tag: '15 Tenaga • Rp 15 M • Dialog Visual Warga' },
-        { id: 'debat', title: 'Panggung Debat Publik Nasional', desc: 'Ikuti sesi debat langsung 3 babak melawan rival di hadapan moderator & pemilih.', energy: 20, costType: 'partai', cost: 25000000000, tag: '20 Tenaga • Rp 25 M • Debat Interaktif' },
+        { id: 'blusukan', title: 'Blusukan & Dialog Masyarakat', desc: 'Temui warga secara langsung (dengan potret & dialog interaktif) untuk menyerap aspirasi.', energy: 15, costType: 'pribadi', cost: 15000000000, tag: '15 Tenaga • Rp 15 M • Dialog Warga' },
+        { id: 'debat', title: 'Panggung Debat Publik Nasional', desc: 'Ikuti sesi debat langsung 3 babak melawan rival di hadapan moderator & pemilih.', energy: 20, costType: 'partai', cost: 25000000000, tag: '20 Tenaga • Rp 25 M • Debat 3 Babak' },
         { id: 'rapat_akbar', title: 'Kampanye Akbar & Konsolidasi Partai', desc: 'Gerakkan mesin kader partai dan simpatisan dalam rapat akbar wilayah.', energy: 30, costType: 'kampanye', cost: 40000000000, tag: '30 Tenaga • Rp 40 M • +++Popularitas' },
-        { id: 'lobi_donatur', title: 'Galang Dana Gotong Royong & Simpatisan', desc: 'Mengumpulkan sumbangan kampanye sah untuk memperkuat logistik.', energy: 10, costType: 'pribadi', cost: 0, tag: '10 Tenaga • +Rp 100 Miliar Kas Kampanye' }
+        { id: 'lobi_donatur', title: 'Galang Dana Gotong Royong & Simpatisan', desc: 'Mengumpulkan sumbangan kampanye sah untuk memperkuat logistik.', energy: 10, costType: 'pribadi', cost: 0, tag: '10 Tenaga • +Rp 100 Miliar Kas' }
     ];
 
     /**
@@ -951,16 +914,16 @@
     /**
      * GAME STATE (STORAGE & LOCALSTORAGE)
      */
-    const STORAGE_KEY = 'SIMULASI_PEMILU_RI_STATE_V14';
+    const STORAGE_KEY = 'SIMULASI_PEMILU_RI_STATE_V15';
     let gameState = {
-        phase: 1, // 1: Pencalonan & Gabung Partai, 2: Verifikasi KPU, 3: Kampanye/Dialog/Debat, 4: Real Count & Gugatan MK, 5: Penetapan Akhir, 6: Transisi, 7: Pemerintahan, 8: Karier Lanjutan
+        phase: 1,
         periodNumber: 1,
         politicalYear: 2024,
-        candidacyType: 'party', // 'party' (Gabung Partai) atau 'independent'
-        primaryPartyId: 'plb', // Partai tempat pemain mendaftar sebagai kader/pengurus
+        candidacyType: 'party',
+        primaryPartyId: 'plb',
         partyRoleId: 'dpd',
         partyLoyalty: 78,
-        careerMode: 'president', // 'president' atau 'dpr'
+        careerMode: 'president',
         currentOfficeTitle: 'Ketua DPD Partai / Calon',
         candidateName: 'Budi Santoso, S.H.',
         cawapresCustomName: '',
@@ -1003,7 +966,7 @@
         mkLawsuit: {
             filed: false,
             groundId: null,
-            verdict: null, // 'granted' | 'rejected'
+            verdict: null,
             verdictNote: ''
         },
         results: null,
@@ -1081,11 +1044,11 @@
 
     function clamp(val, min, max) { return Math.max(min, Math.min(max, val)); }
 
-    function formatRupiah(num) {
+    function formatRupiah(num, compact = false) {
         const abs = Math.abs(num);
         const sign = num < 0 ? '-' : '';
-        if (abs >= 1000000000000) return `${sign}Rp ${(abs / 1000000000000).toFixed(1)} Triliun`;
-        if (abs >= 1000000000) return `${sign}Rp ${(abs / 1000000000).toFixed(0)} Miliar`;
+        if (abs >= 1000000000000) return `${sign}Rp ${(abs / 1000000000000).toFixed(1)} ${compact ? 'T' : 'Triliun'}`;
+        if (abs >= 1000000000) return `${sign}Rp ${(abs / 1000000000).toFixed(0)} ${compact ? 'M' : 'Miliar'}`;
         return `${sign}Rp ${abs.toLocaleString('id-ID')}`;
     }
 
@@ -1146,7 +1109,7 @@
         if (!c) return;
         const el = document.createElement('div');
         const bg = type === 'success' ? 'bg-emerald-950 border-emerald-500 text-emerald-200' : type === 'danger' ? 'bg-red-950 border-red-500 text-red-200' : 'bg-slate-900 border-amber-500 text-amber-200';
-        el.className = `p-2.5 rounded-xl border ${bg} text-xs font-bold shadow-lg pointer-events-auto transition animate-panel`;
+        el.className = `p-2.5 rounded-xl border ${bg} text-xs font-bold shadow-lg pointer-events-auto transition animate-panel text-center sm:text-left`;
         el.textContent = msg;
         c.appendChild(el);
         setTimeout(() => { el.remove(); }, 3400);
@@ -1282,90 +1245,91 @@
     }
 
     /**
-     * CONTEXT-AWARE TOP HUD & NAVIGATION
+     * CONTEXT-AWARE TOP HUD & NAVIGATION (MOBILE + DESKTOP)
      */
     function updateTopHUD() {
         const phases = {
             1: 'Fase 1: Gabung Partai & Pencalonan',
             2: 'Fase 2: Verifikasi KPU',
-            3: `Fase 3: Kampanye Hari ${gameState.campaignDay}/${gameState.campaignDaysTotal} (${String(gameState.campaignHour).padStart(2, '0')}:00 WIB)`,
+            3: `Fase 3: Hari ${gameState.campaignDay}/${gameState.campaignDaysTotal} (${String(gameState.campaignHour).padStart(2, '0')}:00 WIB)`,
             4: 'Fase 4: Real Count & Gugatan Sengketa MK',
             5: 'Fase 5: Penetapan Hasil Pemilu',
             6: 'Fase 6: Transisi Kekuasaan & Kabinet',
-            7: `Fase 7: Pemerintahan (${gameState.politicalYear} • Kuartal ${gameState.government.quarter}/${gameState.government.maxQuarters})`,
-            8: `Fase 8: Karier Politik Lanjutan (${gameState.politicalYear} • Kuartal ${gameState.postLoss.quarter}/${gameState.postLoss.maxQuarters})`
+            7: `Fase 7: Pemerintahan (${gameState.politicalYear} • Q${gameState.government.quarter}/${gameState.government.maxQuarters})`,
+            8: `Fase 8: Karier Politik (${gameState.politicalYear} • Q${gameState.postLoss.quarter}/${gameState.postLoss.maxQuarters})`
         };
         document.getElementById('hud-phase-label').textContent = phases[gameState.phase] || '';
 
         const modeBadge = document.getElementById('hud-mode-badge');
         if (gameState.phase === 6 || gameState.phase === 7) {
-            modeBadge.textContent = 'PEMERINTAHAN RI';
-            modeBadge.className = 'text-[10px] font-bold px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+            modeBadge.textContent = 'PEMERINTAHAN';
+            modeBadge.className = 'text-[9px] sm:text-[10px] font-bold px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
         } else if (gameState.phase === 8) {
-            modeBadge.textContent = gameState.currentOfficeTitle.toUpperCase();
-            modeBadge.className = 'text-[10px] font-bold px-1.5 py-0.2 rounded bg-purple-500/20 text-purple-300 border border-purple-400/30';
+            modeBadge.textContent = 'OPOSISI / KARIER';
+            modeBadge.className = 'text-[9px] sm:text-[10px] font-bold px-1.5 py-0.2 rounded bg-purple-500/20 text-purple-300 border border-purple-400/30';
         } else {
             modeBadge.textContent = gameState.careerMode === 'president' ? 'PILPRES RI' : 'DPR RI';
-            modeBadge.className = 'text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30';
+            modeBadge.className = 'text-[9px] sm:text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30';
         }
 
-        document.getElementById('hud-period-badge').textContent = `Periode ${gameState.periodNumber} (${gameState.politicalYear})`;
+        document.getElementById('hud-period-badge').textContent = `P${gameState.periodNumber} (${gameState.politicalYear})`;
 
         const pwaEl = document.getElementById('hud-pwa-status');
         if (pwaEl) {
-            pwaEl.textContent = isOfflineMode ? 'PWA Offline Aktif' : 'PWA Mandiri Offline';
-            pwaEl.className = isOfflineMode
-                ? 'hidden xl:inline-block text-[9px] font-bold px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30'
-                : 'hidden xl:inline-block text-[9px] font-bold px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+            pwaEl.textContent = isOfflineMode ? 'Offline Aktif' : 'PWA Offline';
         }
 
-        if (gameState.phase === 7) {
-            document.getElementById('hud-budget').textContent = formatRupiah(gameState.government.apbnBudget);
-            document.getElementById('hud-energy').textContent = `DPR ${gameState.government.dprSupportPct}%`;
-            document.getElementById('hud-electability').textContent = `Puas ${gameState.government.publicSatisfaction}%`;
-            document.getElementById('hud-integrity').textContent = `Eko +${gameState.government.economicGrowth.toFixed(1)}%`;
-        } else {
-            document.getElementById('hud-budget').textContent = formatRupiah(getTotalCampaignBudget());
-            document.getElementById('hud-energy').textContent = `${gameState.energy}/${gameState.maxEnergy}`;
-            document.getElementById('hud-electability').textContent = gameState.electability.toFixed(1) + '%';
-            document.getElementById('hud-integrity').textContent = Math.round(gameState.integrity) + '%';
-        }
+        const bText = gameState.phase === 7 ? formatRupiah(gameState.government.apbnBudget, true) : formatRupiah(getTotalCampaignBudget(), true);
+        const eText = gameState.phase === 7 ? `DPR ${gameState.government.dprSupportPct}%` : `${gameState.energy}/${gameState.maxEnergy}`;
+        const elText = gameState.phase === 7 ? `Puas ${gameState.government.publicSatisfaction}%` : `${gameState.electability.toFixed(1)}%`;
+        const inText = gameState.phase === 7 ? `Eko +${gameState.government.economicGrowth.toFixed(1)}%` : `${Math.round(gameState.integrity)}%`;
+
+        ['lg', 'sm'].forEach(sz => {
+            const bEl = document.getElementById(`hud-budget-${sz}`);
+            const enEl = document.getElementById(`hud-energy-${sz}`);
+            const elEl = document.getElementById(`hud-electability-${sz}`);
+            const inEl = document.getElementById(`hud-integrity-${sz}`);
+            if (bEl) bEl.textContent = bText;
+            if (enEl) enEl.textContent = eText;
+            if (elEl) elEl.textContent = elText;
+            if (inEl) inEl.textContent = inText;
+        });
 
         const nav = document.getElementById('top-nav-menu');
         let navButtons = `
-            <button onclick="openFeatureModal('profile')" title="Profil Tokoh & Kartu Anggota Partai" class="btn-game flex items-center gap-1 bg-slate-800 hover:bg-slate-700 border border-slate-600/80 px-2 py-1.5 rounded-lg text-[11px] font-semibold text-slate-100">
-                👤 <span class="hidden md:inline">Tokoh</span>
+            <button onclick="openFeatureModal('profile')" title="Profil Tokoh & KTA Partai" class="btn-game flex items-center gap-1 bg-slate-800 hover:bg-slate-700 border border-slate-600/80 px-2 py-1.5 rounded-lg text-[11px] font-semibold text-slate-100">
+                👤 <span class="hidden sm:inline">Tokoh</span>
             </button>
         `;
 
         if (gameState.phase <= 5) {
             navButtons += `
                 <button onclick="openFeatureModal('map')" title="84 Dapil (Aceh - Papua)" class="btn-game flex items-center gap-1 bg-slate-800 hover:bg-slate-700 border border-slate-600/80 px-2 py-1.5 rounded-lg text-[11px] font-semibold text-slate-100">
-                    🗺️ <span class="hidden md:inline">84 Dapil</span>
+                    🗺️ <span class="hidden sm:inline">Dapil</span>
                 </button>
                 <button onclick="openFeatureModal('finance')" title="Keuangan Kampanye" class="btn-game flex items-center gap-1 bg-slate-800 hover:bg-slate-700 border border-slate-600/80 px-2 py-1.5 rounded-lg text-[11px] font-semibold text-slate-100">
-                    💼 <span class="hidden lg:inline">Keuangan</span>
+                    💼 <span class="hidden md:inline">Kas</span>
                 </button>
                 <button onclick="openFeatureModal('intel')" title="Intel Rekam Jejak Lawan" class="btn-game flex items-center gap-1 bg-slate-800 hover:bg-slate-700 border border-slate-600/80 px-2 py-1.5 rounded-lg text-[11px] font-semibold text-slate-100">
-                    🔍 <span class="hidden lg:inline">Intel</span>
+                    🔍 <span class="hidden md:inline">Intel</span>
                 </button>
             `;
         } else if (gameState.phase === 6 || gameState.phase === 7) {
             navButtons += `
                 <button onclick="openFeatureModal('evaluation')" title="Evaluasi Pemilu Lalu" class="btn-game flex items-center gap-1 bg-slate-800 hover:bg-slate-700 border border-slate-600/80 px-2 py-1.5 rounded-lg text-[11px] font-semibold text-slate-100">
-                    📊 <span class="hidden md:inline">Evaluasi</span>
+                    📊 <span class="hidden sm:inline">Evaluasi</span>
                 </button>
-                <button onclick="openFeatureModal('apbn')" title="Rincian APBN & Anggaran" class="btn-game flex items-center gap-1 bg-slate-800 hover:bg-slate-700 border border-slate-600/80 px-2 py-1.5 rounded-lg text-[11px] font-semibold text-slate-100">
-                    🏛️ <span class="hidden lg:inline">APBN</span>
+                <button onclick="openFeatureModal('apbn')" title="Rincian APBN" class="btn-game flex items-center gap-1 bg-slate-800 hover:bg-slate-700 border border-slate-600/80 px-2 py-1.5 rounded-lg text-[11px] font-semibold text-slate-100">
+                    🏛️ <span class="hidden md:inline">APBN</span>
                 </button>
             `;
         } else if (gameState.phase === 8) {
             navButtons += `
                 <button onclick="openFeatureModal('evaluation')" title="Evaluasi Pemilu Lalu" class="btn-game flex items-center gap-1 bg-slate-800 hover:bg-slate-700 border border-slate-600/80 px-2 py-1.5 rounded-lg text-[11px] font-semibold text-slate-100">
-                    📊 <span class="hidden md:inline">Evaluasi</span>
+                    📊 <span class="hidden sm:inline">Evaluasi</span>
                 </button>
-                <button onclick="openFeatureModal('finance')" title="Kas Politik & Partai" class="btn-game flex items-center gap-1 bg-slate-800 hover:bg-slate-700 border border-slate-600/80 px-2 py-1.5 rounded-lg text-[11px] font-semibold text-slate-100">
-                    💼 <span class="hidden lg:inline">Kas Politik</span>
+                <button onclick="openFeatureModal('finance')" title="Kas Politik" class="btn-game flex items-center gap-1 bg-slate-800 hover:bg-slate-700 border border-slate-600/80 px-2 py-1.5 rounded-lg text-[11px] font-semibold text-slate-100">
+                    💼 <span class="hidden md:inline">Kas</span>
                 </button>
             `;
         }
@@ -1373,14 +1337,14 @@
         if (deferredInstallPrompt) {
             navButtons += `
                 <button onclick="triggerInstallPWA()" title="Instal Aplikasi PWA Mandiri" class="btn-game flex items-center gap-1 bg-amber-500 hover:bg-amber-400 border border-amber-300 px-2 py-1.5 rounded-lg text-[11px] font-bold text-slate-950 shadow">
-                    📲 <span class="hidden xl:inline">Instal App</span>
+                    📲
                 </button>
             `;
         }
 
         navButtons += `
             <button onclick="manualSaveGame()" title="Simpan Progres" class="btn-game flex items-center gap-1 bg-emerald-800/90 hover:bg-emerald-700 border border-emerald-500/60 px-2 py-1.5 rounded-lg text-[11px] font-bold text-white shadow">
-                💾 <span class="hidden lg:inline">Simpan</span>
+                💾
             </button>
             <button onclick="openFeatureModal('settings')" title="Pengaturan & Status PWA" class="btn-game flex items-center gap-1 bg-red-800/90 hover:bg-red-700 border border-red-500/60 px-2 py-1.5 rounded-lg text-[11px] font-bold text-white shadow">
                 ⚙️
@@ -1400,9 +1364,9 @@
             <div class="px-4 py-3 bg-slate-950 border-b border-slate-800 flex justify-between items-center">
                 <h3 class="font-display font-bold text-xs text-amber-400">Waktu Istirahat Malam</h3>
             </div>
-            <div class="p-5 space-y-3 text-xs text-center">
-                <p class="text-slate-300">Waktu menunjukkan pukul <strong>${String(gameState.campaignHour).padStart(2, '0')}:00 WIB</strong> atau energi habis. Kandidat beristirahat memulihkan tenaga untuk esok hari.</p>
-                <button onclick="executeRest()" class="btn-game px-5 py-2.5 bg-emerald-600 text-white font-bold rounded-xl shadow">Tidur & Lanjut Hari Berikutnya →</button>
+            <div class="p-5 space-y-4 text-xs text-center">
+                <p class="text-slate-300 leading-relaxed">Waktu menunjukkan pukul <strong>${String(gameState.campaignHour).padStart(2, '0')}:00 WIB</strong> atau energi habis. Kandidat beristirahat memulihkan tenaga untuk esok hari.</p>
+                <button onclick="executeRest()" class="btn-game w-full sm:w-auto px-6 py-3 bg-emerald-600 text-white font-bold rounded-xl shadow">Tidur & Lanjut Hari Berikutnya →</button>
             </div>
         `;
         overlay.classList.remove('hidden');
@@ -1428,6 +1392,7 @@
     function render() {
         updateTopHUD();
         const ws = document.getElementById('workspace');
+        ws.scrollTop = 0;
 
         if (gameState.phase === 1) renderPhase1(ws);
         else if (gameState.phase === 2) renderPhase2(ws);
@@ -1442,7 +1407,7 @@
     }
 
     /**
-     * FASE 1: BERGABUNG KE DALAM PARTAI POLITIK & PENCALONAN
+     * FASE 1: BERGABUNG KE DALAM PARTAI POLITIK & PENCALONAN (RESPONSIVE MOBILE-FIRST)
      */
     function renderPhase1(ws) {
         const isPres = gameState.careerMode === 'president';
@@ -1457,60 +1422,62 @@
         });
 
         ws.innerHTML = `
-            <div class="w-full h-full grid grid-cols-12 gap-3 p-3 overflow-hidden animate-panel">
-                <div class="col-span-5 bg-slate-900/90 border border-slate-700/80 rounded-2xl p-3 flex flex-col justify-between overflow-y-auto">
-                    <div class="space-y-2">
+            <div class="w-full lg:h-full grid grid-cols-1 lg:grid-cols-12 gap-3 p-2.5 sm:p-3 lg:overflow-hidden animate-panel">
+                <!-- KOLOM KIRI: PROFIL & JALUR -->
+                <div class="lg:col-span-5 bg-slate-900/90 border border-slate-700/80 rounded-2xl p-3 flex flex-col justify-between lg:overflow-y-auto gap-3">
+                    <div class="space-y-2.5">
                         <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">1. Jalur Politik & Jenis Pemilihan</div>
-                        <div class="grid grid-cols-2 gap-1.5">
-                            <button onclick="setCandidacyType('party')" class="btn-game p-2 rounded-xl border text-left ${!isIndep ? 'border-emerald-400 bg-emerald-950/40 text-white' : 'border-slate-700 bg-slate-950 text-slate-400'}">
-                                <div class="font-bold text-[11px]">Gabung Partai Politik</div>
-                                <div class="text-[9px] text-slate-300">Jadi kader & pengurus partai</div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="setCandidacyType('party')" class="btn-game p-2.5 rounded-xl border text-left ${!isIndep ? 'border-emerald-400 bg-emerald-950/40 text-white' : 'border-slate-700 bg-slate-950 text-slate-400'}">
+                                <div class="font-bold text-xs">Gabung Partai</div>
+                                <div class="text-[10px] text-slate-300 mt-0.5">Kader & pengurus partai</div>
                             </button>
-                            <button onclick="setCandidacyType('independent')" class="btn-game p-2 rounded-xl border text-left ${isIndep ? 'border-emerald-400 bg-emerald-950/40 text-white' : 'border-slate-700 bg-slate-950 text-slate-400'}">
-                                <div class="font-bold text-[11px]">Calon Independen</div>
-                                <div class="text-[9px] text-slate-300">Perseorangan non-partai</div>
+                            <button onclick="setCandidacyType('independent')" class="btn-game p-2.5 rounded-xl border text-left ${isIndep ? 'border-emerald-400 bg-emerald-950/40 text-white' : 'border-slate-700 bg-slate-950 text-slate-400'}">
+                                <div class="font-bold text-xs">Independen</div>
+                                <div class="text-[10px] text-slate-300 mt-0.5">Perseorangan non-partai</div>
                             </button>
                         </div>
 
-                        <div class="grid grid-cols-2 gap-1.5">
-                            <button onclick="setCareerMode('president')" class="btn-game p-2 rounded-xl border-2 text-left ${isPres ? 'border-amber-400 bg-red-950/60 text-white' : 'border-slate-700 bg-slate-800 text-slate-300'}">
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="setCareerMode('president')" class="btn-game p-2.5 rounded-xl border-2 text-left ${isPres ? 'border-amber-400 bg-red-950/60 text-white' : 'border-slate-700 bg-slate-800 text-slate-300'}">
                                 <div class="font-display font-bold text-xs">Presiden / Wapres</div>
-                                <div class="text-[9px] text-slate-400">Pilpres Nasional • Gugatan MK</div>
+                                <div class="text-[10px] text-slate-400 mt-0.5">Pilpres • Gugatan MK</div>
                             </button>
-                            <button onclick="setCareerMode('dpr')" class="btn-game p-2 rounded-xl border-2 text-left ${!isPres ? 'border-amber-400 bg-red-950/60 text-white' : 'border-slate-700 bg-slate-800 text-slate-300'}">
+                            <button onclick="setCareerMode('dpr')" class="btn-game p-2.5 rounded-xl border-2 text-left ${!isPres ? 'border-amber-400 bg-red-950/60 text-white' : 'border-slate-700 bg-slate-800 text-slate-300'}">
                                 <div class="font-display font-bold text-xs">Legislatif DPR RI</div>
-                                <div class="text-[9px] text-slate-400">84 Dapil • Sainte-Lague</div>
+                                <div class="text-[10px] text-slate-400 mt-0.5">84 Dapil • Sainte-Lague</div>
                             </button>
                         </div>
 
-                        <div class="bg-slate-950/85 border border-slate-800 rounded-xl p-2 space-y-1.5">
-                            <div class="flex items-center gap-2">
+                        <div class="bg-slate-950/85 border border-slate-800 rounded-xl p-2.5 space-y-2">
+                            <div class="flex items-center gap-2.5">
                                 <div class="w-14 h-14 shrink-0">
                                     ${renderCandidateSVG({ hairColor: gameState.avatarHair, suitColor: gameState.avatarSuit, peci: gameState.avatarPeci, badgeNum: gameState.candidateNumber, customPhoto: gameState.candidatePhotoDataUrl })}
                                 </div>
                                 <div class="min-w-0 flex-1 space-y-1">
-                                    <label class="text-[9px] text-amber-400 font-bold uppercase block">Nama Lengkap Tokoh</label>
-                                    <input type="text" value="${gameState.candidateName}" oninput="updateCandidateNameLive(this.value, 'main')" class="w-full px-2 py-1 rounded bg-slate-900 border border-slate-700 text-white text-[11px] font-bold">
+                                    <label class="text-[10px] text-amber-400 font-bold uppercase block">Nama Lengkap Tokoh</label>
+                                    <input type="text" value="${gameState.candidateName}" oninput="updateCandidateNameLive(this.value, 'main')" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white text-xs font-bold">
                                     ${!isIndep ? `
-                                        <div class="text-[9px] text-emerald-400 truncate">Kader: <strong>${primaryParty.short}</strong> • ${gameState.currentOfficeTitle}</div>
-                                    ` : `<div class="text-[9px] text-sky-400">Status: Independen</div>`}
+                                        <div class="text-[10px] text-emerald-400 truncate">Kader: <strong>${primaryParty.short}</strong> • ${gameState.currentOfficeTitle}</div>
+                                    ` : `<div class="text-[10px] text-sky-400">Status: Independen</div>`}
                                 </div>
                             </div>
-                            <div class="flex items-center justify-between pt-1 border-t border-slate-800">
-                                <label class="btn-game cursor-pointer text-[9px] px-2 py-1 rounded bg-amber-500/20 text-amber-200 font-bold border border-amber-400/50">
-                                    📷 Foto Calon <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(this, 'main')">
+                            <div class="flex items-center justify-between pt-1.5 border-t border-slate-800">
+                                <label class="btn-game cursor-pointer text-[10px] px-2.5 py-1.5 rounded-lg bg-amber-500/20 text-amber-200 font-bold border border-amber-400/50">
+                                    📷 Unggah Foto <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(this, 'main')">
                                 </label>
-                                <span class="text-[9px] text-slate-400">Kas Awal: <strong class="text-amber-300">${formatRupiah(getTotalCampaignBudget())}</strong></span>
+                                <span class="text-[10px] text-slate-400">Kas: <strong class="text-amber-300">${formatRupiah(getTotalCampaignBudget(), true)}</strong></span>
                             </div>
                         </div>
                     </div>
 
-                    <button onclick="goToPhase2()" class="btn-game w-full py-2.5 mt-2 bg-gradient-to-r from-red-700 to-amber-600 text-white font-display font-extrabold text-xs rounded-xl shadow-lg">
+                    <button onclick="goToPhase2()" class="btn-game w-full py-3 bg-gradient-to-r from-red-700 to-amber-600 text-white font-display font-extrabold text-xs rounded-xl shadow-lg">
                         Lanjut Verifikasi KPU →
                     </button>
                 </div>
 
-                <div class="col-span-7 bg-slate-900/90 border border-slate-700/80 rounded-2xl p-3 flex flex-col gap-2 overflow-y-auto">
+                <!-- KOLOM KANAN: GABUNG PARTAI & PASANGAN / DAPIL -->
+                <div class="lg:col-span-7 bg-slate-900/90 border border-slate-700/80 rounded-2xl p-3 flex flex-col gap-3 lg:overflow-y-auto">
                     ${isIndep ? `
                         <div class="p-3 rounded-xl bg-slate-950 border border-amber-500/40 space-y-1.5">
                             <div class="font-display font-bold text-xs text-amber-400">Jalur Calon Independen (Perseorangan)</div>
@@ -1518,38 +1485,38 @@
                             <div class="text-[10px] text-emerald-400 font-semibold">✓ Syarat Dukungan KTP Terpenuhi • +5 Integritas Awal</div>
                         </div>
                     ` : `
-                        <!-- BAGIAN GABUNG KE SALAH SATU PARTAI -->
-                        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2 space-y-1.5">
-                            <div class="flex items-center justify-between">
-                                <span class="text-[10px] font-extrabold uppercase text-emerald-400">2A. Bergabung ke Partai Utama Anda (KTA & Struktur)</span>
-                                <span class="text-[9px] text-amber-300 font-bold">Loyalitas Partai: ${gameState.partyLoyalty}%</span>
+                        <!-- GABUNG KE SALAH SATU PARTAI -->
+                        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-2.5 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10px] font-extrabold uppercase text-emerald-400">2A. Bergabung ke Partai Utama Anda</span>
+                                <span class="text-[10px] text-amber-300 font-bold">Loyalitas: ${gameState.partyLoyalty}%</span>
                             </div>
-                            <div class="grid grid-cols-4 gap-1.5">
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                                 ${PARTIES.map(p => {
                                     const isPrimary = gameState.primaryPartyId === p.id;
                                     return `
-                                        <button onclick="joinPrimaryParty('${p.id}')" class="btn-game p-1.5 rounded-xl border text-left flex items-center gap-1.5 ${isPrimary ? 'border-emerald-400 bg-emerald-950/50 text-white' : 'border-slate-800 bg-slate-900 text-slate-400'}">
-                                            <div class="w-5 h-5 shrink-0">${renderPartyLogoSvg(p.logoType, p.color)}</div>
+                                        <button onclick="joinPrimaryParty('${p.id}')" class="btn-game p-2 rounded-xl border text-left flex items-center gap-2 ${isPrimary ? 'border-emerald-400 bg-emerald-950/50 text-white' : 'border-slate-800 bg-slate-900 text-slate-400'}">
+                                            <div class="w-6 h-6 shrink-0">${renderPartyLogoSvg(p.logoType, p.color)}</div>
                                             <div class="min-w-0">
-                                                <div class="font-bold text-[10px] truncate">${p.short}</div>
-                                                <div class="text-[8px] text-slate-400 truncate">${isPrimary ? '✓ Partai Anda' : 'Gabung'}</div>
+                                                <div class="font-bold text-[11px] truncate">${p.short}</div>
+                                                <div class="text-[9px] text-slate-400 truncate">${isPrimary ? '✓ Partai Anda' : 'Gabung'}</div>
                                             </div>
                                         </button>
                                     `;
                                 }).join('')}
                             </div>
-                            <div class="grid grid-cols-3 gap-1.5 pt-1">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 pt-1">
                                 ${PARTY_ROLES.map(r => {
                                     const activeRole = gameState.partyRoleId === r.id;
                                     return `
-                                        <button onclick="selectPartyRole('${r.id}')" class="btn-game p-1.5 rounded-lg border text-left ${activeRole ? 'border-amber-400 bg-slate-800 text-white' : 'border-slate-800 bg-slate-950 text-slate-400'}">
-                                            <div class="font-bold text-[9px] truncate">${r.label}</div>
-                                            <div class="text-[8px] text-emerald-400">+${r.influenceBonus}% Pengaruh</div>
+                                        <button onclick="selectPartyRole('${r.id}')" class="btn-game p-2 rounded-lg border text-left flex sm:block justify-between items-center ${activeRole ? 'border-amber-400 bg-slate-800 text-white' : 'border-slate-800 bg-slate-950 text-slate-400'}">
+                                            <div class="font-bold text-[10px]">${r.label}</div>
+                                            <div class="text-[9px] text-emerald-400">+${r.influenceBonus}% Pengaruh</div>
                                         </button>
                                     `;
                                 }).join('')}
                             </div>
-                            <div class="text-[9px] text-slate-300 bg-slate-900 px-2 py-1 rounded flex justify-between">
+                            <div class="text-[10px] text-slate-300 bg-slate-900 px-2.5 py-1.5 rounded-lg flex flex-col sm:flex-row sm:justify-between gap-1">
                                 <span>Ideologi: <strong class="text-white">${primaryParty.ideology}</strong></span>
                                 <span class="text-amber-300">${primaryParty.bonus}</span>
                             </div>
@@ -1557,18 +1524,18 @@
 
                         ${isPres ? `
                             <div>
-                                <div class="flex items-center justify-between mb-1">
-                                    <span class="text-[10px] font-extrabold uppercase text-amber-400">2B. Koalisi Partai Pengusung Pilpres</span>
+                                <div class="flex items-center justify-between gap-2 mb-1.5">
+                                    <span class="text-[10px] font-extrabold uppercase text-amber-400">2B. Koalisi Partai Pilpres</span>
                                     <span class="text-[10px] font-bold px-2 py-0.5 rounded ${coalitionPct >= 20 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'}">Koalisi: ${coalitionPct.toFixed(1)}% (Min. 20%)</span>
                                 </div>
-                                <div class="grid grid-cols-4 gap-1.5">
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                                     ${PARTIES.map(p => {
                                         const active = gameState.selectedPartyIds.includes(p.id);
                                         return `
-                                            <button onclick="togglePartySelection('${p.id}')" class="btn-game p-1.5 rounded-xl border text-left flex items-center gap-1.5 ${active ? 'border-amber-400 bg-slate-800 text-white' : 'border-slate-700 bg-slate-950/60 text-slate-400'}">
+                                            <button onclick="togglePartySelection('${p.id}')" class="btn-game p-2 rounded-xl border text-left flex items-center gap-2 ${active ? 'border-amber-400 bg-slate-800 text-white' : 'border-slate-700 bg-slate-950/60 text-slate-400'}">
                                                 <div class="w-5 h-5 shrink-0">${renderPartyLogoSvg(p.logoType, p.color)}</div>
                                                 <div class="min-w-0">
-                                                    <div class="font-bold text-[10px] truncate">${p.short}</div>
+                                                    <div class="font-bold text-[11px] truncate">${p.short}</div>
                                                     <div class="text-[9px] text-amber-300">${p.seatsPct}%</div>
                                                 </div>
                                             </button>
@@ -1581,14 +1548,14 @@
 
                     ${isPres ? `
                         <div class="flex-1 flex flex-col min-h-0">
-                            <span class="text-[10px] font-extrabold uppercase text-amber-400 mb-1">3. Pilih Pasangan Calon Wakil Presiden (Cawapres)</span>
-                            <div class="grid grid-cols-2 gap-1.5 overflow-y-auto pr-0.5">
+                            <span class="text-[10px] font-extrabold uppercase text-amber-400 mb-1.5">3. Pilih Pasangan Calon Wakil Presiden (Cawapres)</span>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                 ${CAWAPRES_CANDIDATES.map(c => {
                                     const selected = gameState.selectedCawapresId === c.id;
                                     return `
-                                        <button onclick="selectCawapres('${c.id}')" class="btn-game p-2 rounded-xl border text-left ${selected ? 'border-emerald-400 bg-emerald-950/40 text-white' : 'border-slate-700 bg-slate-950/60 text-slate-300'}">
-                                            <div class="font-display font-bold text-[11px] truncate">${c.name}</div>
-                                            <div class="text-[9px] text-amber-300">${c.role} • ${c.origin}</div>
+                                        <button onclick="selectCawapres('${c.id}')" class="btn-game p-2.5 rounded-xl border text-left ${selected ? 'border-emerald-400 bg-emerald-950/40 text-white' : 'border-slate-700 bg-slate-950/60 text-slate-300'}">
+                                            <div class="font-display font-bold text-xs truncate">${c.name}</div>
+                                            <div class="text-[10px] text-amber-300 mt-0.5">${c.role} • ${c.origin}</div>
                                         </button>
                                     `;
                                 }).join('')}
@@ -1596,31 +1563,31 @@
                         </div>
                     ` : `
                         <div class="flex-1 flex flex-col min-h-0">
-                            <div class="flex items-center justify-between gap-2 mb-1">
-                                <span class="text-[10px] font-extrabold uppercase text-amber-400">3. Pilih Dapil DPR RI (84 Dapil Aceh - Papua)</span>
-                                <span class="text-[9px] text-slate-400">${filteredDapils.length} Dapil</span>
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                <span class="text-[10px] font-extrabold uppercase text-amber-400">3. Pilih Dapil DPR RI (84 Dapil)</span>
+                                <span class="text-[10px] text-slate-400">${filteredDapils.length} Dapil</span>
                             </div>
-                            <div class="grid grid-cols-2 gap-1.5 mb-1.5">
-                                <select onchange="uiFilterProvince=this.value; render();" class="px-2 py-1 rounded bg-slate-950 border border-slate-700 text-[10px] text-white">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mb-2">
+                                <select onchange="uiFilterProvince=this.value; render();" class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
                                     <option value="ALL">Semua Provinsi (38)</option>
                                     ${PROVINCES_LIST.map(p => `<option value="${p}" ${uiFilterProvince === p ? 'selected' : ''}>${p}</option>`).join('')}
                                 </select>
-                                <input type="text" value="${uiSearchDapil}" oninput="uiSearchDapil=this.value; render();" placeholder="Cari dapil..." class="px-2 py-1 rounded bg-slate-950 border border-slate-700 text-[10px] text-white">
+                                <input type="text" value="${uiSearchDapil}" oninput="uiSearchDapil=this.value; render();" placeholder="Cari dapil / kota..." class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
                             </div>
-                            <div class="grid grid-cols-2 gap-1.5 overflow-y-auto pr-0.5 flex-1">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 lg:max-h-none lg:flex-1 overflow-y-auto pr-0.5">
                                 ${filteredDapils.map(d => {
                                     const selected = gameState.selectedDapilId === d.id;
                                     const fc = getDapilForecast(d.id);
                                     return `
-                                        <button onclick="selectDapil('${d.id}')" class="btn-game p-2 rounded-xl border text-left flex flex-col justify-between ${selected ? 'border-emerald-400 bg-emerald-950/35 text-white' : 'border-slate-700 bg-slate-950/65 text-slate-300'}">
+                                        <button onclick="selectDapil('${d.id}')" class="btn-game p-2.5 rounded-xl border text-left flex flex-col justify-between ${selected ? 'border-emerald-400 bg-emerald-950/35 text-white' : 'border-slate-700 bg-slate-950/65 text-slate-300'}">
                                             <div>
-                                                <div class="flex justify-between text-[11px] font-bold"><span class="truncate">${d.name}</span><span class="text-amber-300">${d.seats} K</span></div>
+                                                <div class="flex justify-between text-xs font-bold"><span class="truncate">${d.name}</span><span class="text-amber-300 shrink-0">${d.seats} Kursi</span></div>
                                                 <div class="flex items-center gap-1 mt-0.5">
                                                     <span class="w-2 h-2 rounded-full" style="background:${fc.rulingParty.color}"></span>
-                                                    <span class="text-[9px] text-slate-400 truncate">Penguasa: ${fc.rulingParty.short}</span>
+                                                    <span class="text-[10px] text-slate-400 truncate">Penguasa: ${fc.rulingParty.short}</span>
                                                 </div>
                                             </div>
-                                            <div class="mt-1 w-full h-1.5 bg-slate-800 rounded-full overflow-hidden flex">
+                                            <div class="mt-1.5 w-full h-1.5 bg-slate-800 rounded-full overflow-hidden flex">
                                                 <div class="bg-emerald-400 h-full" style="width:${fc.player}%"></div>
                                                 <div class="bg-red-500 h-full" style="width:${fc.rival1}%"></div>
                                             </div>
@@ -1704,26 +1671,26 @@
     }
 
     /**
-     * FASE 2: VERIFIKASI KPU
+     * FASE 2: VERIFIKASI KPU (RESPONSIVE MOBILE-FIRST)
      */
     function renderPhase2(ws) {
         const primaryParty = getPrimaryParty();
         ws.innerHTML = `
-            <div class="w-full h-full grid grid-cols-12 gap-3 p-3 overflow-hidden animate-panel">
-                <div class="col-span-6 bg-slate-900/90 border border-slate-700 rounded-2xl p-4 flex flex-col justify-between">
+            <div class="w-full lg:h-full grid grid-cols-1 lg:grid-cols-12 gap-3 p-2.5 sm:p-3 lg:overflow-hidden animate-panel">
+                <div class="lg:col-span-6 bg-slate-900/90 border border-slate-700 rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between gap-3">
                     <div class="space-y-3">
-                        <div class="flex justify-between items-center"><span class="text-[10px] font-bold text-amber-400 uppercase">Pendaftaran Resmi KPU RI</span><button onclick="gameState.phase=1; render();" class="text-[10px] text-slate-400 underline">← Kembali</button></div>
+                        <div class="flex justify-between items-center"><span class="text-[10px] font-bold text-amber-400 uppercase">Pendaftaran Resmi KPU RI</span><button onclick="gameState.phase=1; render();" class="text-xs text-slate-400 underline py-1">← Kembali</button></div>
                         <div>
-                            <label class="text-[11px] font-bold text-slate-300 block mb-1">Nama Lengkap di Surat Suara</label>
-                            <input id="reg-name" type="text" value="${gameState.candidateName}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-600 text-white text-xs font-semibold">
+                            <label class="text-xs font-bold text-slate-300 block mb-1">Nama Lengkap di Surat Suara</label>
+                            <input id="reg-name" type="text" value="${gameState.candidateName}" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-600 text-white text-xs font-semibold">
                         </div>
                         <div>
-                            <label class="text-[11px] font-bold text-slate-300 block mb-1">Pengundian Nomor Urut</label>
+                            <label class="text-xs font-bold text-slate-300 block mb-1">Pengundian Nomor Urut</label>
                             <div class="grid grid-cols-4 gap-2">
-                                ${[1, 2, 3, 4].map(n => `<button onclick="gameState.candidateNumber=${n}; render();" class="btn-game py-2 rounded-xl border text-xs font-bold ${gameState.candidateNumber === n ? 'bg-red-700 border-amber-400 text-white' : 'bg-slate-950 border-slate-700 text-slate-400'}">No. ${n}</button>`).join('')}
+                                ${[1, 2, 3, 4].map(n => `<button onclick="gameState.candidateNumber=${n}; render();" class="btn-game py-2.5 rounded-xl border text-xs font-bold ${gameState.candidateNumber === n ? 'bg-red-700 border-amber-400 text-white' : 'bg-slate-950 border-slate-700 text-slate-400'}">No. ${n}</button>`).join('')}
                             </div>
                         </div>
-                        <div class="text-[11px] text-slate-300 bg-slate-950 p-2.5 rounded-xl border border-slate-800 space-y-1">
+                        <div class="text-xs text-slate-300 bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1">
                             <div>Jalur Pencalonan: <strong class="text-emerald-400">${gameState.candidacyType === 'independent' ? 'Calon Independen' : `Kader ${primaryParty.name}`}</strong></div>
                             ${gameState.candidacyType === 'party' ? `<div>Koalisi Pengusung: <strong class="text-amber-300">${gameState.selectedPartyIds.map(id => id.toUpperCase()).join(', ')}</strong></div>` : ''}
                         </div>
@@ -1732,14 +1699,14 @@
                         Sahkan Verifikasi KPU & Mulai Kampanye →
                     </button>
                 </div>
-                <div class="col-span-6 bg-slate-900/90 border border-slate-700 rounded-2xl p-4 flex flex-col justify-between">
+                <div class="lg:col-span-6 bg-slate-900/90 border border-slate-700 rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between gap-3">
                     <div class="space-y-2">
                         <span class="text-[10px] font-bold text-emerald-400 uppercase">Laporan Awal Rekening Khusus Dana Kampanye (RKDK)</span>
-                        <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex justify-between text-xs"><span class="text-slate-300">Dana Pribadi</span><span class="text-amber-300 font-bold">${formatRupiah(gameState.budgetPribadi)}</span></div>
-                        <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex justify-between text-xs"><span class="text-slate-300">Dana Partai</span><span class="text-amber-300 font-bold">${formatRupiah(gameState.budgetPartai)}</span></div>
-                        <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex justify-between text-xs"><span class="text-slate-300">Dana Kampanye (Sumbangan)</span><span class="text-amber-300 font-bold">${formatRupiah(gameState.budgetKampanye)}</span></div>
+                        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex justify-between text-xs"><span class="text-slate-300">Dana Pribadi</span><span class="text-amber-300 font-bold">${formatRupiah(gameState.budgetPribadi)}</span></div>
+                        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex justify-between text-xs"><span class="text-slate-300">Dana Partai</span><span class="text-amber-300 font-bold">${formatRupiah(gameState.budgetPartai)}</span></div>
+                        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex justify-between text-xs"><span class="text-slate-300">Dana Kampanye</span><span class="text-amber-300 font-bold">${formatRupiah(gameState.budgetKampanye)}</span></div>
                     </div>
-                    <div class="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-xl">Masa kampanye berlangsung 75 hari. Anda dapat melakukan dialog visual bersama warga serta berdebat secara langsung dalam 3 babak.</div>
+                    <div class="text-[11px] text-slate-400 bg-slate-950 p-3 rounded-xl leading-relaxed">Masa kampanye berlangsung 75 hari. Anda dapat melakukan dialog visual bersama warga serta berdebat secara langsung dalam 3 babak.</div>
                 </div>
             </div>
         `;
@@ -1761,7 +1728,7 @@
     }
 
     /**
-     * FASE 3: KAMPANYE, DIALOG VISUAL WARGA & PANGGUNG DEBAT NYATA
+     * FASE 3: KAMPANYE, DIALOG VISUAL WARGA & PANGGUNG DEBAT NYATA (RESPONSIVE MOBILE-FIRST)
      */
     function renderPhase3(ws) {
         const isPres = gameState.careerMode === 'president';
@@ -1772,10 +1739,11 @@
         const daysLeft = Math.max(0, gameState.campaignDaysTotal - gameState.campaignDay + 1);
 
         ws.innerHTML = `
-            <div class="w-full h-full grid grid-cols-12 gap-3 p-3 overflow-hidden animate-panel">
-                <div class="col-span-4 bg-slate-900/90 border border-slate-700 rounded-2xl p-3 flex flex-col justify-between overflow-hidden">
+            <div class="w-full lg:h-full grid grid-cols-1 lg:grid-cols-12 gap-3 p-2.5 sm:p-3 lg:overflow-hidden animate-panel">
+                <!-- KARTU KANDIDAT & JADWAL -->
+                <div class="lg:col-span-4 bg-slate-900/90 border border-slate-700 rounded-2xl p-3 flex flex-col justify-between gap-2.5 lg:overflow-hidden">
                     <div>
-                        <div class="flex items-center gap-2.5 border-b border-slate-800 pb-2">
+                        <div class="flex items-center gap-2.5 border-b border-slate-800 pb-2.5">
                             <div class="w-12 h-12 shrink-0 cursor-pointer" onclick="openFeatureModal('profile')">
                                 ${renderCandidateSVG({ hairColor: gameState.avatarHair, suitColor: gameState.avatarSuit, peci: gameState.avatarPeci, badgeNum: gameState.candidateNumber, customPhoto: gameState.candidatePhotoDataUrl })}
                             </div>
@@ -1786,39 +1754,40 @@
                             </div>
                         </div>
 
-                        <div class="mt-2 bg-slate-950 border border-slate-800 rounded-xl p-2 space-y-1.5">
-                            <div class="flex justify-between text-[10px] font-bold text-amber-300">
+                        <div class="mt-2.5 bg-slate-950 border border-slate-800 rounded-xl p-2.5 space-y-2">
+                            <div class="flex justify-between text-[11px] font-bold text-amber-300">
                                 <span>Hari ${gameState.campaignDay}/${gameState.campaignDaysTotal} (H-${daysLeft})</span>
                                 <span>🕒 ${String(gameState.campaignHour).padStart(2, '0')}:00 WIB</span>
                             </div>
-                            <div class="flex justify-between text-[10px] font-bold text-emerald-400">
+                            <div class="flex justify-between items-center text-[11px] font-bold text-emerald-400">
                                 <span>⚡ Tenaga: ${gameState.energy}/${gameState.maxEnergy}</span>
-                                <div class="flex gap-2">
-                                    <button onclick="openRestModal()" class="underline text-amber-400">Istirahat</button>
-                                    <button onclick="skipToElectionDay()" class="underline text-sky-400">Ke Hari H</button>
+                                <div class="flex gap-3">
+                                    <button onclick="openRestModal()" class="underline text-amber-400 py-0.5">Istirahat</button>
+                                    <button onclick="skipToElectionDay()" class="underline text-sky-400 py-0.5">Ke Hari H</button>
                                 </div>
                             </div>
-                            <button onclick="openDebateModal()" class="btn-game w-full py-1.5 bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-extrabold text-[10px] rounded-lg shadow">
+                            <button onclick="openDebateModal()" class="btn-game w-full py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-extrabold text-[11px] rounded-xl shadow">
                                 🎤 Masuk Panggung Debat Langsung (3 Babak)
                             </button>
                         </div>
                     </div>
 
-                    <div class="flex-1 mt-2 flex flex-col min-h-0">
+                    <div class="lg:flex-1 flex flex-col min-h-0">
                         <div class="flex justify-between mb-1"><span class="text-[10px] font-bold text-slate-400">Catatan Kampanye & Aspirasi Warga</span></div>
-                        <div class="flex-1 overflow-y-auto space-y-1 pr-1">
-                            ${gameState.logs.slice().reverse().map(l => `<div class="text-[10px] text-slate-300 bg-slate-950 border border-slate-800 p-1.5 rounded-lg">${l}</div>`).join('')}
+                        <div class="max-h-28 lg:max-h-none lg:flex-1 overflow-y-auto space-y-1 pr-1">
+                            ${gameState.logs.slice().reverse().map(l => `<div class="text-[10px] text-slate-300 bg-slate-950 border border-slate-800 p-2 rounded-lg">${l}</div>`).join('')}
                         </div>
                     </div>
                 </div>
 
-                <div class="col-span-8 bg-slate-900/90 border border-slate-700 rounded-2xl p-3 flex flex-col gap-2 overflow-y-auto">
+                <!-- PETA DAPIL & AKSI KAMPANYE -->
+                <div class="lg:col-span-8 bg-slate-900/90 border border-slate-700 rounded-2xl p-3 flex flex-col gap-2.5 lg:overflow-y-auto">
                     <div class="bg-slate-950 border border-slate-700 rounded-xl p-2.5">
-                        <div class="flex justify-between items-center gap-2 mb-1.5">
+                        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1.5 mb-2">
                             <div class="flex items-center gap-2 flex-wrap">
                                 <span class="text-[10px] font-bold uppercase text-amber-400">Wilayah Dapil:</span>
                                 ${isPres ? `
-                                    <select onchange="gameState.activeCampaignDapilId=this.value; render();" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-600 text-[11px] font-bold text-white">
+                                    <select onchange="gameState.activeCampaignDapilId=this.value; render();" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-600 text-xs font-bold text-white max-w-full">
                                         ${DAPILS.map(d => `<option value="${d.id}" ${d.id === targetDapil.id ? 'selected' : ''}>${d.name} (${d.province})</option>`).join('')}
                                     </select>
                                 ` : `
@@ -1829,9 +1798,9 @@
                                     Penguasa: ${fc.rulingParty.short}
                                 </span>
                             </div>
-                            <span class="text-[9px] font-bold px-2 py-0.5 rounded border ${fc.status.cls}">${fc.status.label}</span>
+                            <span class="text-[9px] font-bold px-2 py-0.5 rounded border self-start sm:self-auto ${fc.status.cls}">${fc.status.label}</span>
                         </div>
-                        <div class="grid grid-cols-3 text-[10px] font-bold mb-1">
+                        <div class="grid grid-cols-3 text-[11px] font-bold mb-1">
                             <span class="text-emerald-400">Kita: ${fc.player}%</span>
                             <span class="text-center text-red-400">Rival 1: ${fc.rival1}%</span>
                             <span class="text-right text-sky-400">Rival 2: ${fc.rival2}%</span>
@@ -1844,16 +1813,17 @@
                     </div>
 
                     <span class="text-[10px] font-bold uppercase text-amber-400">Aksi Kampanye, Interaksi Warga & Debat</span>
-                    <div class="grid grid-cols-1 gap-1.5 flex-1">
+                    <div class="grid grid-cols-1 gap-2 flex-1">
                         ${CAMPAIGN_ACTIONS.map(act => {
                             const canAfford = gameState.energy >= act.energy;
                             return `
-                                <button onclick="performAction('${act.id}')" ${!canAfford ? 'disabled' : ''} class="btn-game p-2.5 rounded-xl border text-left flex justify-between items-center gap-2 ${!canAfford ? 'opacity-40 bg-slate-950 border-slate-800' : 'bg-slate-950/80 border-slate-700 hover:border-amber-400'}">
-                                    <div>
-                                        <div class="font-bold text-xs text-white">${act.title} <span class="text-[9px] text-amber-300 font-normal">(${act.tag})</span></div>
-                                        <p class="text-[10px] text-slate-400">${act.desc}</p>
+                                <button onclick="performAction('${act.id}')" ${!canAfford ? 'disabled' : ''} class="btn-game p-3 rounded-xl border text-left flex flex-col sm:flex-row justify-between sm:items-center gap-2 ${!canAfford ? 'opacity-40 bg-slate-950 border-slate-800' : 'bg-slate-950/80 border-slate-700 hover:border-amber-400'}">
+                                    <div class="space-y-0.5">
+                                        <div class="font-bold text-xs text-white">${act.title}</div>
+                                        <div class="text-[10px] text-amber-300 font-semibold">${act.tag}</div>
+                                        <p class="text-[11px] text-slate-400 leading-snug">${act.desc}</p>
                                     </div>
-                                    <span class="px-2 py-1 rounded bg-amber-400 text-slate-950 font-bold text-[10px] shrink-0">${act.energy} Tenaga</span>
+                                    <span class="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-[10px] self-start sm:self-center shrink-0">${act.energy} Tenaga</span>
                                 </button>
                             `;
                         }).join('')}
@@ -1930,11 +1900,10 @@
     }
 
     /**
-     * INTERAKSI DIALOG MASYARAKAT DENGAN VISUAL REALISTIS (GAMBAR TOKOH WARGA & KANDIDAT)
+     * INTERAKSI DIALOG MASYARAKAT DENGAN VISUAL REALISTIS (MOBILE-FRIENDLY)
      */
     function openCommunityDialogModal(dlg, dapilName) {
         const overlay = document.getElementById('modal-overlay');
-        const box = document.getElementById('modal-box');
         window._activeCommunityDlg = { dlg, dapilName, step: 'ask', chosenIdx: null };
         renderCommunityDialogContent();
         overlay.classList.remove('hidden');
@@ -1950,24 +1919,38 @@
         const mood = chosen ? chosen.mood : dlg.openingMood;
 
         box.innerHTML = `
-            <div class="px-4 py-3 bg-gradient-to-r from-red-950 to-slate-950 border-b border-slate-800 flex justify-between items-center">
-                <div class="flex items-center gap-2">
-                    <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40 text-[10px] font-bold">DIALOG LANGSUNG WARGA</span>
-                    <h3 class="font-display font-bold text-xs text-white">${dlg.location} • ${dapilName}</h3>
+            <div class="px-3.5 py-2.5 bg-gradient-to-r from-red-950 to-slate-950 border-b border-slate-800 flex justify-between items-center gap-2 shrink-0">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40 text-[9px] font-bold shrink-0">DIALOG WARGA</span>
+                    <h3 class="font-display font-bold text-xs text-white truncate">${dlg.location} • ${dapilName}</h3>
                 </div>
             </div>
-            <div class="p-4 space-y-3 text-xs">
-                <!-- PANGGUNG VISUAL PERCAKAPAN: POTRET WARGA VS POTRET KANDIDAT -->
-                <div class="grid grid-cols-12 gap-3 items-center bg-slate-950/90 border border-slate-800 rounded-2xl p-3">
-                    <div class="col-span-3 flex flex-col items-center text-center">
-                        <div class="w-24 h-24">
-                            ${renderCitizenPortraitSVG(dlg.persona, mood)}
+            <div class="p-3.5 space-y-3 text-xs overflow-y-auto">
+                <!-- VISUAL POTRET WARGA & KANDIDAT -->
+                <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-800/80">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-14 h-14 sm:w-20 sm:h-20 shrink-0">
+                                ${renderCitizenPortraitSVG(dlg.persona, mood)}
+                            </div>
+                            <div class="min-w-0">
+                                <div class="font-bold text-xs text-amber-300 truncate">${dlg.speakerName}</div>
+                                <div class="text-[10px] text-slate-400 leading-tight">${dlg.group}</div>
+                            </div>
                         </div>
-                        <div class="font-bold text-[11px] text-amber-300 mt-1.5">${dlg.speakerName}</div>
-                        <div class="text-[9px] text-slate-400 leading-tight">${dlg.group}</div>
+
+                        <div class="flex items-center gap-2 text-right shrink-0">
+                            <div class="hidden sm:block">
+                                <div class="font-bold text-xs text-white truncate max-w-[110px]">${gameState.candidateName}</div>
+                                <div class="text-[10px] text-emerald-400">Calon No. ${gameState.candidateNumber}</div>
+                            </div>
+                            <div class="w-14 h-14 sm:w-20 sm:h-20 shrink-0">
+                                ${renderCandidateSVG({ hairColor: gameState.avatarHair, suitColor: gameState.avatarSuit, peci: gameState.avatarPeci, badgeNum: gameState.candidateNumber, customPhoto: gameState.candidatePhotoDataUrl })}
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="col-span-6 space-y-2">
+                    <div class="space-y-2">
                         <div class="p-3 rounded-2xl rounded-tl-none bg-slate-900 border border-amber-500/30 text-slate-100 leading-relaxed shadow">
                             <div class="text-[9px] font-bold uppercase text-amber-400 mb-1">Aspirasi Warga:</div>
                             "${dlg.q}"
@@ -1982,29 +1965,21 @@
                             </div>
                         ` : ''}
                     </div>
-
-                    <div class="col-span-3 flex flex-col items-center text-center">
-                        <div class="w-24 h-24">
-                            ${renderCandidateSVG({ hairColor: gameState.avatarHair, suitColor: gameState.avatarSuit, peci: gameState.avatarPeci, badgeNum: gameState.candidateNumber, customPhoto: gameState.candidatePhotoDataUrl })}
-                        </div>
-                        <div class="font-bold text-[11px] text-white mt-1.5 truncate w-full">${gameState.candidateName}</div>
-                        <div class="text-[9px] text-emerald-400">Calon No. ${gameState.candidateNumber}</div>
-                    </div>
                 </div>
 
                 ${step === 'ask' ? `
-                    <div class="space-y-1.5">
+                    <div class="space-y-2">
                         <div class="text-[10px] font-bold uppercase text-slate-400">Pilih Tanggapan & Komitmen Kebijakan Anda:</div>
                         ${dlg.choices.map((ch, idx) => `
-                            <button onclick="selectCommunityReply(${idx})" class="btn-game w-full p-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 hover:border-amber-400 text-left">
-                                <div class="font-bold text-white">${ch.label}</div>
-                                <div class="text-[10px] text-emerald-400 mt-0.5">Estimasi Dampak: ${ch.elect >= 0 ? '+' : ''}${ch.elect}% Elektabilitas, ${ch.integ >= 0 ? '+' : ''}${ch.integ} Integritas ${ch.promise ? `• Catat Janji: "${ch.promise}"` : ''}</div>
+                            <button onclick="selectCommunityReply(${idx})" class="btn-game w-full p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 hover:border-amber-400 text-left">
+                                <div class="font-bold text-white leading-snug">${ch.label}</div>
+                                <div class="text-[10px] text-emerald-400 mt-1">Dampak: ${ch.elect >= 0 ? '+' : ''}${ch.elect}% Elektabilitas, ${ch.integ >= 0 ? '+' : ''}${ch.integ} Integritas ${ch.promise ? `• Janji: "${ch.promise}"` : ''}</div>
                             </button>
                         `).join('')}
                     </div>
                 ` : `
-                    <div class="flex justify-end pt-1">
-                        <button onclick="finishCommunityDialog()" class="btn-game px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-display font-bold text-xs rounded-xl shadow">
+                    <div class="pt-1">
+                        <button onclick="finishCommunityDialog()" class="btn-game w-full sm:w-auto sm:float-right px-5 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-display font-bold text-xs rounded-xl shadow">
                             Selesai Berdialog & Lanjutkan Kampanye →
                         </button>
                     </div>
@@ -2038,7 +2013,7 @@
     }
 
     /**
-     * DEBAT INTERAKTIF NYATA (MULTI-RONDE & ADU ARGUMEN LANGSUNG)
+     * DEBAT INTERAKTIF NYATA (MULTI-RONDE & ADU ARGUMEN LANGSUNG - MOBILE FRIENDLY)
      */
     function openDebateModal() {
         const scenario = DEBATE_SCENARIOS[Math.floor(Math.random() * DEBATE_SCENARIOS.length)];
@@ -2064,49 +2039,49 @@
         const isFinished = !round;
 
         box.innerHTML = `
-            <div class="px-4 py-3 bg-gradient-to-r from-red-950 via-slate-900 to-slate-950 border-b border-amber-500/40 flex justify-between items-center">
-                <div>
-                    <span class="text-[9px] font-extrabold uppercase text-amber-400">SIARAN LANGSUNG DEBAT KANDIDAT NASIONAL</span>
-                    <h3 class="font-display font-bold text-xs text-white">${st.scenario.theme}</h3>
+            <div class="px-3.5 py-2.5 bg-gradient-to-r from-red-950 via-slate-900 to-slate-950 border-b border-amber-500/40 flex justify-between items-center gap-2 shrink-0">
+                <div class="min-w-0">
+                    <span class="text-[9px] font-extrabold uppercase text-amber-400">DEBAT KANDIDAT NASIONAL</span>
+                    <h3 class="font-display font-bold text-xs text-white truncate">${st.scenario.theme}</h3>
                 </div>
-                <span class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-emerald-400">
-                    Respons Pemirsa: ${st.momentum}%
+                <span class="text-[10px] font-bold px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-emerald-400 shrink-0">
+                    Pemirsa: ${st.momentum}%
                 </span>
             </div>
 
-            <div class="p-4 space-y-3 text-xs">
-                <!-- PANGGUNG DEBAT VISUAL: KANDIDAT VS MODERATOR VS RIVAL -->
-                <div class="grid grid-cols-12 gap-2.5 items-center bg-slate-950 border border-slate-800 rounded-2xl p-3">
-                    <div class="col-span-3 flex flex-col items-center text-center">
-                        <div class="w-20 h-20">
+            <div class="p-3.5 space-y-3 text-xs overflow-y-auto">
+                <!-- PANGGUNG DEBAT VISUAL RESPONSIF -->
+                <div class="grid grid-cols-3 gap-2 items-center bg-slate-950 border border-slate-800 rounded-2xl p-2.5">
+                    <div class="flex flex-col items-center text-center">
+                        <div class="w-14 h-14 sm:w-20 sm:h-20">
                             ${renderCandidateSVG({ hairColor: gameState.avatarHair, suitColor: gameState.avatarSuit, peci: gameState.avatarPeci, badgeNum: gameState.candidateNumber, customPhoto: gameState.candidatePhotoDataUrl })}
                         </div>
                         <div class="font-bold text-[10px] text-emerald-400 mt-1 truncate w-full">${gameState.candidateName}</div>
-                        <div class="text-[9px] text-slate-400">Podium Anda</div>
+                        <div class="text-[9px] text-slate-400">Anda</div>
                     </div>
 
-                    <div class="col-span-6 space-y-2 text-center">
-                        <div class="w-12 h-12 mx-auto">
+                    <div class="flex flex-col items-center text-center space-y-1.5">
+                        <div class="w-11 h-11 sm:w-12 sm:h-12">
                             ${renderCitizenPortraitSVG('tokoh', 'neutral')}
                         </div>
-                        <div class="text-[9px] font-bold text-amber-300">${st.scenario.moderator}</div>
-                        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden flex" title="Momentum Debat">
+                        <div class="text-[9px] font-bold text-amber-300 leading-tight">${st.scenario.moderator}</div>
+                        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden flex">
                             <div class="bg-emerald-500 h-full transition-all" style="width:${st.momentum}%"></div>
                             <div class="bg-red-500 h-full transition-all" style="width:${100 - st.momentum}%"></div>
                         </div>
                     </div>
 
-                    <div class="col-span-3 flex flex-col items-center text-center">
-                        <div class="w-20 h-20">
+                    <div class="flex flex-col items-center text-center">
+                        <div class="w-14 h-14 sm:w-20 sm:h-20">
                             ${renderCandidateSVG({ hairColor: '#475569', suitColor: '#7F1D1D', peci: false, glasses: true, badgeNum: 2 })}
                         </div>
                         <div class="font-bold text-[10px] text-red-400 mt-1 truncate w-full">${st.scenario.rivalName}</div>
-                        <div class="text-[9px] text-slate-400">Podium Lawan</div>
+                        <div class="text-[9px] text-slate-400">Lawan</div>
                     </div>
                 </div>
 
                 ${st.lastRivalReaction ? `
-                    <div class="p-2.5 rounded-xl bg-amber-950/40 border border-amber-500/40 text-amber-200 text-[11px] animate-panel">
+                    <div class="p-2.5 rounded-xl bg-amber-950/40 border border-amber-500/40 text-amber-200 text-[11px] leading-relaxed animate-panel">
                         <strong>Dinamika Panggung:</strong> ${st.lastRivalReaction}
                     </div>
                 ` : ''}
@@ -2115,24 +2090,24 @@
                     <div class="space-y-2">
                         <div class="flex justify-between items-center">
                             <span class="text-[10px] font-extrabold uppercase text-sky-400">${round.stage}</span>
-                            <span class="text-[10px] text-slate-400">Babak ${st.roundIdx + 1} dari ${st.scenario.rounds.length}</span>
+                            <span class="text-[10px] text-slate-400 shrink-0">Babak ${st.roundIdx + 1}/${st.scenario.rounds.length}</span>
                         </div>
-                        <div class="p-3 rounded-xl bg-slate-900 border border-slate-700 font-semibold text-white">
+                        <div class="p-3 rounded-xl bg-slate-900 border border-slate-700 font-semibold text-white leading-relaxed">
                             ${round.prompt}
                         </div>
-                        <div class="space-y-1.5">
+                        <div class="space-y-2">
                             ${round.options.map((opt, idx) => `
-                                <button onclick="submitDebateRoundChoice(${idx})" class="btn-game w-full p-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 hover:border-amber-400 text-left">
+                                <button onclick="submitDebateRoundChoice(${idx})" class="btn-game w-full p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 hover:border-amber-400 text-left leading-snug">
                                     <div class="font-bold text-white">${opt.text}</div>
                                 </button>
                             `).join('')}
                         </div>
                     </div>
                 ` : `
-                    <div class="p-4 rounded-2xl bg-emerald-950/30 border border-emerald-500/40 text-center space-y-2">
+                    <div class="p-4 rounded-2xl bg-emerald-950/30 border border-emerald-500/40 text-center space-y-3">
                         <div class="font-display font-extrabold text-sm text-emerald-400">Sesi Debat Nasional Selesai!</div>
                         <p class="text-slate-300">Akumulasi Perubahan: <strong class="text-amber-300">${st.totalElectGain >= 0 ? '+' : ''}${st.totalElectGain.toFixed(1)}% Elektabilitas</strong> & <strong class="text-emerald-300">${st.totalIntegGain >= 0 ? '+' : ''}${st.totalIntegGain} Integritas</strong>.</p>
-                        <button onclick="finishLiveDebate()" class="btn-game px-5 py-2.5 bg-emerald-600 text-white font-bold rounded-xl shadow">Tutup Siaran & Lanjutkan →</button>
+                        <button onclick="finishLiveDebate()" class="btn-game w-full sm:w-auto px-6 py-3 bg-emerald-600 text-white font-bold rounded-xl shadow">Tutup Siaran & Lanjutkan →</button>
                     </div>
                 `}
             </div>
@@ -2255,21 +2230,22 @@
         const mk = gameState.mkLawsuit;
 
         ws.innerHTML = `
-            <div class="w-full h-full grid grid-cols-12 gap-3 p-3 overflow-hidden animate-panel">
-                <div class="col-span-7 bg-slate-900/90 border border-slate-700 rounded-2xl p-4 flex flex-col justify-between overflow-y-auto">
+            <div class="w-full lg:h-full grid grid-cols-1 lg:grid-cols-12 gap-3 p-2.5 sm:p-3 lg:overflow-hidden animate-panel">
+                <div class="lg:col-span-7 bg-slate-900/90 border border-slate-700 rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between lg:overflow-y-auto gap-3">
                     <div class="space-y-3">
-                        <div class="flex justify-between items-center">
-                            <span class="text-[10px] font-bold text-amber-400 uppercase">Sirekap KPU • Hasil Real Count & Sengketa MK</span>
+                        <div class="flex flex-wrap justify-between items-center gap-1.5">
+                            <span class="text-[10px] font-bold text-amber-400 uppercase">Sirekap KPU • Hasil Real Count</span>
                             ${mk.filed ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40">Putusan MK: ${mk.verdict === 'granted' ? 'DIKABULKAN' : 'DITOLAK'}</span>` : ''}
                         </div>
 
                         ${isPres ? `
                             <div class="space-y-2">
                                 <div class="p-3 rounded-xl bg-slate-950 border ${res.won ? 'border-emerald-400' : 'border-red-500'}">
-                                    <div class="flex justify-between text-xs font-bold text-white mb-1">
-                                        <span>Paslon Anda (${gameState.candidateName})</span>
-                                        <span class="text-amber-300">${res.playerPct}% (${res.playerTotalVotes.toLocaleString('id-ID')} suara)</span>
+                                    <div class="flex justify-between text-xs font-bold text-white mb-1 gap-2">
+                                        <span class="truncate">Paslon Anda (${gameState.candidateName})</span>
+                                        <span class="text-amber-300 shrink-0">${res.playerPct}%</span>
                                     </div>
+                                    <div class="text-[10px] text-slate-400 mb-1">${res.playerTotalVotes.toLocaleString('id-ID')} suara sah</div>
                                     <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-emerald-500" style="width:${res.playerPct}%"></div></div>
                                 </div>
                                 <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
@@ -2284,18 +2260,18 @@
                         ` : `
                             <div class="space-y-2">
                                 <div class="text-xs text-slate-300">Perolehan Suara Anda: <strong class="text-emerald-400">${res.playerTotalVotes.toLocaleString('id-ID')} (${res.playerPct}%)</strong></div>
-                                ${res.standings.slice(0, 5).map(st => `<div class="p-2 rounded-xl bg-slate-950 border border-slate-800 flex justify-between text-xs"><span class="font-bold text-white">${st.name}</span><span class="font-bold text-amber-300">${st.seats} Kursi</span></div>`).join('')}
+                                ${res.standings.slice(0, 5).map(st => `<div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex justify-between text-xs"><span class="font-bold text-white truncate">${st.name}</span><span class="font-bold text-amber-300 shrink-0">${st.seats} Kursi</span></div>`).join('')}
                             </div>
                         `}
 
                         ${mk.filed ? `
                             <div class="p-3 rounded-xl bg-amber-950/40 border border-amber-500/50 text-[11px] space-y-1">
                                 <div class="font-bold text-amber-300">⚖️ Amar Putusan Mahkamah Konstitusi RI:</div>
-                                <p class="text-slate-200">${mk.verdictNote}</p>
+                                <p class="text-slate-200 leading-relaxed">${mk.verdictNote}</p>
                             </div>
                         ` : ''}
 
-                        <div class="grid grid-cols-2 gap-2 text-[11px]">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
                             <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
                                 <div class="text-[9px] text-emerald-400 font-bold uppercase">Basis Dukungan Tertinggi</div>
                                 <div class="font-bold text-white mt-0.5">${res.highestRegion.name} (${res.highestRegion.pct}%)</div>
@@ -2307,19 +2283,19 @@
                         </div>
                     </div>
 
-                    <div class="grid ${isPres && !mk.filed ? 'grid-cols-2' : 'grid-cols-1'} gap-2 mt-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-${isPres && !mk.filed ? '2' : '1'} gap-2">
                         ${isPres && !mk.filed ? `
-                            <button onclick="openMKLawsuitModal()" class="btn-game py-3 bg-gradient-to-r from-red-800 to-amber-700 hover:from-red-700 hover:to-amber-600 border border-amber-400 text-white font-display font-extrabold text-xs rounded-xl shadow pulse-glow">
+                            <button onclick="openMKLawsuitModal()" class="btn-game py-3 px-3 bg-gradient-to-r from-red-800 to-amber-700 hover:from-red-700 hover:to-amber-600 border border-amber-400 text-white font-display font-extrabold text-xs rounded-xl shadow pulse-glow">
                                 ⚖️ Ajukan Gugatan Sengketa Pilpres ke MK
                             </button>
                         ` : ''}
-                        <button onclick="gameState.phase=5; render();" class="btn-game py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-extrabold text-xs rounded-xl shadow">
+                        <button onclick="gameState.phase=5; render();" class="btn-game py-3 px-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-extrabold text-xs rounded-xl shadow">
                             Lanjut ke Penetapan Hasil Akhir →
                         </button>
                     </div>
                 </div>
 
-                <div class="col-span-5 bg-slate-900/90 border border-slate-700 rounded-2xl p-4 flex flex-col justify-between overflow-y-auto">
+                <div class="lg:col-span-5 bg-slate-900/90 border border-slate-700 rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between lg:overflow-y-auto gap-3">
                     <div class="space-y-2.5">
                         <span class="text-[10px] font-bold text-sky-400 uppercase">Analisis Evaluasi Kampanye & Faktor Penentu</span>
                         <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-[11px] space-y-1">
@@ -2328,10 +2304,10 @@
                             <div>Total Belanja Kampanye: <strong class="text-rose-300">${formatRupiah(gameState.campaignStats.spentTotal)}</strong></div>
                         </div>
                         <div class="space-y-1.5">
-                            ${res.factors.map(f => `<div class="p-2 rounded-lg bg-slate-950/90 border border-slate-800 text-[10px] text-slate-300">• ${f}</div>`).join('')}
+                            ${res.factors.map(f => `<div class="p-2.5 rounded-lg bg-slate-950/90 border border-slate-800 text-[11px] text-slate-300 leading-snug">• ${f}</div>`).join('')}
                         </div>
                     </div>
-                    <button onclick="openFeatureModal('evaluation')" class="btn-game w-full py-2 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-bold text-[11px] rounded-xl">
+                    <button onclick="openFeatureModal('evaluation')" class="btn-game w-full py-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-bold text-xs rounded-xl">
                         Lihat Distribusi 84 Wilayah Lengkap
                     </button>
                 </div>
@@ -2340,7 +2316,7 @@
     }
 
     /**
-     * SIDANG GUGATAN SENGKETA PILPRES DI MAHKAMAH KONSTITUSI (MK)
+     * SIDANG GUGATAN SENGKETA PILPRES DI MAHKAMAH KONSTITUSI (MK - MOBILE FRIENDLY)
      */
     function openMKLawsuitModal() {
         if (!gameState.results || !gameState.results.isPres) return;
@@ -2349,37 +2325,33 @@
         const box = document.getElementById('modal-box');
 
         box.innerHTML = `
-            <div class="px-4 py-3 bg-gradient-to-r from-red-950 via-slate-900 to-slate-950 border-b border-amber-400/50 flex justify-between items-center">
-                <div class="flex items-center gap-2">
-                    <span class="mk-stamp px-2 py-0.5 rounded text-[10px] font-extrabold bg-amber-950">MAHKAMAH KONSTITUSI RI</span>
-                    <h3 class="font-display font-bold text-xs text-white">Permohonan Perselisihan Hasil Pemilihan Umum (PHPU Pilpres)</h3>
+            <div class="px-3.5 py-2.5 bg-gradient-to-r from-red-950 via-slate-900 to-slate-950 border-b border-amber-400/50 flex justify-between items-center gap-2 shrink-0">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="mk-stamp px-2 py-0.5 rounded text-[9px] font-extrabold bg-amber-950 shrink-0">SIDANG MK RI</span>
+                    <h3 class="font-display font-bold text-xs text-white truncate">Sengketa Hasil Pilpres (PHPU)</h3>
                 </div>
-                <button onclick="closeModal()" class="w-6 h-6 rounded bg-slate-800 text-slate-300">✕</button>
+                <button onclick="closeModal()" class="w-7 h-7 rounded-lg bg-slate-800 text-slate-300 shrink-0">✕</button>
             </div>
-            <div class="p-4 space-y-3 text-xs overflow-y-auto">
-                <div class="grid grid-cols-12 gap-3 items-center bg-slate-950 border border-slate-800 rounded-2xl p-3">
-                    <div class="col-span-3 flex flex-col items-center text-center">
-                        <div class="w-20 h-20">${renderCitizenPortraitSVG('hakim_mk')}</div>
-                        <div class="font-bold text-[10px] text-amber-400 mt-1">Majelis Hakim Konstitusi</div>
-                        <div class="text-[9px] text-slate-400">9 Hakim Konstitusi RI</div>
-                    </div>
-                    <div class="col-span-9 space-y-1.5">
-                        <div class="font-bold text-white">Sidang Pemeriksaan Pendahuluan & Pembuktian</div>
-                        <p class="text-slate-300 leading-relaxed">Berdasarkan UUD 1945 Pasal 24C, pasangan calon Presiden dan Wakil Presiden berhak mengajukan keberatan atas penetapan hasil penghitungan suara nasional oleh KPU paling lambat 3 hari setelah pengumuman.</p>
-                        <div class="text-[10px] text-emerald-400">Faktor Penguat Bukti Anda: Integritas (${Math.round(gameState.integrity)}%) & Data Intelijen (${gameState.campaignStats.intelCount} temuan).</div>
+            <div class="p-3.5 space-y-3 text-xs overflow-y-auto">
+                <div class="flex items-center gap-3 bg-slate-950 border border-slate-800 rounded-2xl p-3">
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 shrink-0">${renderCitizenPortraitSVG('hakim_mk')}</div>
+                    <div class="space-y-1">
+                        <div class="font-bold text-white">Majelis Hakim Konstitusi RI (9 Hakim)</div>
+                        <p class="text-[11px] text-slate-300 leading-relaxed">Berdasarkan UUD 1945 Pasal 24C, pasangan calon Presiden & Wakil Presiden berhak mengajukan keberatan atas penetapan hasil suara nasional KPU.</p>
+                        <div class="text-[10px] text-emerald-400">Penguat Bukti: Integritas (${Math.round(gameState.integrity)}%) & Intelijen (${gameState.campaignStats.intelCount} temuan).</div>
                     </div>
                 </div>
 
                 <div class="text-[10px] font-bold uppercase text-amber-400">Pilih Pokok Permohonan & Alat Bukti Utama:</div>
                 <div class="space-y-2">
                     ${MK_PETITION_GROUNDS.map(g => `
-                        <button onclick="submitMKPetition('${g.id}')" class="btn-game w-full p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 hover:border-amber-400 text-left flex justify-between items-center gap-3">
-                            <div class="space-y-0.5">
-                                <div class="font-bold text-white">${g.title}</div>
-                                <div class="text-[10px] text-slate-400">${g.desc}</div>
+                        <button onclick="submitMKPetition('${g.id}')" class="btn-game w-full p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 hover:border-amber-400 text-left flex flex-col sm:flex-row justify-between sm:items-center gap-2.5">
+                            <div class="space-y-1">
+                                <div class="font-bold text-white leading-snug">${g.title}</div>
+                                <div class="text-[11px] text-slate-400 leading-snug">${g.desc}</div>
                                 <div class="text-[10px] text-amber-300 font-semibold">Biaya Kuasa Hukum & Saksi Ahli: ${formatRupiah(g.cost)}</div>
                             </div>
-                            <span class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-extrabold text-[10px] shrink-0">Ajukan ke MK</span>
+                            <span class="px-3 py-2 rounded-lg bg-amber-500 text-slate-950 font-extrabold text-[10px] self-start sm:self-center shrink-0">Ajukan ke MK</span>
                         </button>
                     `).join('')}
                 </div>
@@ -2396,7 +2368,6 @@
         AudioEngine.playGavel();
         gameState.budgetPribadi = Math.max(0, gameState.budgetPribadi - ground.cost);
 
-        // Peluang dikabulkan dipengaruhi kekuatan dalil, integritas kandidat, dan investigasi intelijen
         const bonusChance = (gameState.integrity - 70) * 0.4 + (gameState.campaignStats.intelCount * 12);
         const finalChance = clamp(ground.baseWinChance + bonusChance, 18, 78);
         const granted = (Math.random() * 100) < finalChance;
@@ -2419,11 +2390,11 @@
 
         const box = document.getElementById('modal-box');
         box.innerHTML = `
-            <div class="px-4 py-3 bg-slate-950 border-b border-amber-400/50 flex justify-between items-center">
+            <div class="px-4 py-3 bg-slate-950 border-b border-amber-400/50 flex justify-between items-center shrink-0">
                 <h3 class="font-display font-bold text-xs text-amber-400">⚖️ Sidang Pengucapan Putusan Mahkamah Konstitusi RI</h3>
             </div>
-            <div class="p-5 space-y-4 text-xs text-center">
-                <div class="w-24 h-24 mx-auto">${renderCitizenPortraitSVG('hakim_mk')}</div>
+            <div class="p-4 sm:p-5 space-y-4 text-xs text-center overflow-y-auto">
+                <div class="w-20 h-20 sm:w-24 sm:h-24 mx-auto">${renderCitizenPortraitSVG('hakim_mk')}</div>
                 <span class="mk-stamp px-3 py-1 rounded text-xs font-extrabold inline-block ${granted ? 'bg-emerald-950 border-emerald-400 text-emerald-300' : 'bg-red-950 border-red-500 text-red-300'}">
                     ${granted ? 'AMAR PUTUSAN: MENGABULKAN PERMOHONAN' : 'AMAR PUTUSAN: MENOLAK PERMOHONAN'}
                 </span>
@@ -2434,7 +2405,7 @@
                         Status Akhir: ${gameState.results.won ? 'UNGGUL & MEMENANGKAN PILPRES' : 'BELUM UNGGUL'}
                     </div>
                 </div>
-                <button onclick="closeModal(); render();" class="btn-game px-6 py-2.5 bg-amber-500 text-slate-950 font-extrabold rounded-xl shadow">
+                <button onclick="closeModal(); render();" class="btn-game w-full sm:w-auto px-6 py-3 bg-amber-500 text-slate-950 font-extrabold rounded-xl shadow">
                     Terima Putusan MK & Kembali ke Rekapitulasi →
                 </button>
             </div>
@@ -2442,18 +2413,18 @@
     }
 
     /**
-     * FASE 5: PENETAPAN HASIL PEMILU (MEMBUKA CABANG PEMERINTAHAN ATAU OPOSISI)
+     * FASE 5: PENETAPAN HASIL PEMILU (RESPONSIVE)
      */
     function renderPhase5(ws) {
         const res = gameState.results;
         const isWinner = res && res.won;
         ws.innerHTML = `
-            <div class="w-full h-full flex items-center justify-center p-4 animate-panel">
-                <div class="bg-slate-900 border-2 ${isWinner ? 'border-amber-400' : 'border-sky-500'} rounded-2xl p-6 max-w-2xl w-full shadow-2xl text-center space-y-4">
+            <div class="w-full lg:h-full flex items-center justify-center p-3 sm:p-4 animate-panel">
+                <div class="bg-slate-900 border-2 ${isWinner ? 'border-amber-400' : 'border-sky-500'} rounded-2xl p-5 sm:p-6 max-w-2xl w-full shadow-2xl text-center space-y-4">
                     <span class="kpu-stamp px-3 py-1 rounded text-xs font-bold bg-red-950 border border-red-500 text-red-400 inline-block">
                         ${isWinner ? 'KETETAPAN FINAL KPU: PEMENANG PEMILU' : 'KETETAPAN FINAL KPU: BELUM TERPILIH'}
                     </span>
-                    <h2 class="font-display font-extrabold text-lg text-white">${gameState.candidateName}</h2>
+                    <h2 class="font-display font-extrabold text-base sm:text-lg text-white">${gameState.candidateName}</h2>
                     ${gameState.mkLawsuit.filed ? `
                         <div class="text-[11px] text-amber-300 font-semibold">✓ Telah melalui proses hukum final dan mengikat di Mahkamah Konstitusi RI.</div>
                     ` : ''}
@@ -2462,16 +2433,16 @@
                             ? 'Selamat! Berdasarkan ketetapan final KPU RI, Anda memenangkan kontestasi pemilu. Perjalanan berlanjut ke fase Transisi Kekuasaan, Pembentukan Kabinet, dan Tata Kelola Pemerintahan.'
                             : 'Perolehan suara Anda pada siklus pemilu ini belum mencukupi untuk memenangkan kursi. Dalam demokrasi, perjuangan politik terus berlanjut melalui jalur oposisi, memimpin partai, legislatif, atau pilkada.'}
                     </p>
-                    <div class="flex flex-wrap justify-center gap-3 pt-2">
-                        <button onclick="openFeatureModal('evaluation')" class="btn-game px-4 py-2.5 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-xs rounded-xl">
+                    <div class="flex flex-col sm:flex-row justify-center gap-2.5 pt-2">
+                        <button onclick="openFeatureModal('evaluation')" class="btn-game px-4 py-3 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-xs rounded-xl">
                             📊 Tinjau Evaluasi Pemilu
                         </button>
                         ${isWinner ? `
-                            <button onclick="enterTransitionPhase()" class="btn-game px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-display font-extrabold text-xs rounded-xl shadow-lg">
+                            <button onclick="enterTransitionPhase()" class="btn-game px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-display font-extrabold text-xs rounded-xl shadow-lg">
                                 Lanjut ke Fase Transisi Kekuasaan →
                             </button>
                         ` : `
-                            <button onclick="enterPostLossCareerPhase()" class="btn-game px-6 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-extrabold text-xs rounded-xl shadow-lg">
+                            <button onclick="enterPostLossCareerPhase()" class="btn-game px-6 py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-extrabold text-xs rounded-xl shadow-lg">
                                 Pilih Jalur Karier Politik Lanjutan →
                             </button>
                         `}
@@ -2482,7 +2453,7 @@
     }
 
     /**
-     * FASE 6: TRANSISI KEKUASAAN & PEMBENTUKAN KABINET
+     * FASE 6: TRANSISI KEKUASAAN & PEMBENTUKAN KABINET (RESPONSIVE)
      */
     function enterTransitionPhase() {
         AudioEngine.playSuccess();
@@ -2501,74 +2472,74 @@
         }, 0);
 
         ws.innerHTML = `
-            <div class="w-full h-full grid grid-cols-12 gap-3 p-3 overflow-hidden animate-panel">
-                <div class="col-span-5 bg-slate-900/90 border border-slate-700 rounded-2xl p-4 flex flex-col justify-between overflow-y-auto">
-                    <div class="space-y-3">
+            <div class="w-full lg:h-full grid grid-cols-1 lg:grid-cols-12 gap-3 p-2.5 sm:p-3 lg:overflow-hidden animate-panel">
+                <div class="lg:col-span-5 bg-slate-900/90 border border-slate-700 rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between lg:overflow-y-auto gap-3">
+                    <div class="space-y-2.5">
                         <span class="text-[10px] font-bold uppercase text-amber-400">Fase 6 • Transisi Kekuasaan Menuju Pelantikan</span>
                         <h3 class="font-display font-bold text-sm text-white">Agenda Transisi Konstitusional</h3>
-                        <p class="text-[11px] text-slate-300">Selesaikan tiga tahapan transisi sebelum pelantikan resmi dan dimulainya masa pemerintahan periode ${gameState.periodNumber}.</p>
+                        <p class="text-[11px] text-slate-300">Selesaikan tiga tahapan transisi sebelum pelantikan resmi periode ${gameState.periodNumber}.</p>
 
                         <div class="space-y-2">
-                            <button onclick="completeTransitionStep('teamFormed')" class="btn-game w-full p-3 rounded-xl border text-left flex justify-between items-center ${t.stepDone.teamFormed ? 'border-emerald-500 bg-emerald-950/30' : 'border-slate-700 bg-slate-950'}">
+                            <button onclick="completeTransitionStep('teamFormed')" class="btn-game w-full p-3 rounded-xl border text-left flex justify-between items-center gap-2 ${t.stepDone.teamFormed ? 'border-emerald-500 bg-emerald-950/30' : 'border-slate-700 bg-slate-950'}">
                                 <div>
-                                    <div class="font-bold text-xs text-white">1. Pembentukan Tim Transisi & Sinkronisasi APBN</div>
-                                    <div class="text-[10px] text-slate-400">Menyelaraskan program prioritas ke dalam rancangan anggaran negara.</div>
+                                    <div class="font-bold text-xs text-white">1. Tim Transisi & Sinkronisasi APBN</div>
+                                    <div class="text-[10px] text-slate-400">Menyelaraskan program prioritas ke dalam APBN.</div>
                                 </div>
-                                <span class="text-xs font-bold ${t.stepDone.teamFormed ? 'text-emerald-400' : 'text-amber-400'}">${t.stepDone.teamFormed ? '✓ Selesai' : 'Jalankan'}</span>
+                                <span class="text-xs font-bold shrink-0 ${t.stepDone.teamFormed ? 'text-emerald-400' : 'text-amber-400'}">${t.stepDone.teamFormed ? '✓ Selesai' : 'Jalankan'}</span>
                             </button>
 
-                            <button onclick="completeTransitionStep('coalitionNegotiated')" class="btn-game w-full p-3 rounded-xl border text-left flex justify-between items-center ${t.stepDone.coalitionNegotiated ? 'border-emerald-500 bg-emerald-950/30' : 'border-slate-700 bg-slate-950'}">
+                            <button onclick="completeTransitionStep('coalitionNegotiated')" class="btn-game w-full p-3 rounded-xl border text-left flex justify-between items-center gap-2 ${t.stepDone.coalitionNegotiated ? 'border-emerald-500 bg-emerald-950/30' : 'border-slate-700 bg-slate-950'}">
                                 <div>
                                     <div class="font-bold text-xs text-white">2. Negosiasi Koalisi Parlemen DPR RI</div>
                                     <div class="text-[10px] text-slate-400">Dukungan fraksi saat ini: ${coalitionSeats.toFixed(1)}% kursi DPR.</div>
                                 </div>
-                                <span class="text-xs font-bold ${t.stepDone.coalitionNegotiated ? 'text-emerald-400' : 'text-amber-400'}">${t.stepDone.coalitionNegotiated ? '✓ Selesai' : 'Negosiasi'}</span>
+                                <span class="text-xs font-bold shrink-0 ${t.stepDone.coalitionNegotiated ? 'text-emerald-400' : 'text-amber-400'}">${t.stepDone.coalitionNegotiated ? '✓ Selesai' : 'Negosiasi'}</span>
                             </button>
 
-                            <button onclick="completeTransitionStep('cabinetFormed')" class="btn-game w-full p-3 rounded-xl border text-left flex justify-between items-center ${t.stepDone.cabinetFormed ? 'border-emerald-500 bg-emerald-950/30' : 'border-slate-700 bg-slate-950'}">
+                            <button onclick="completeTransitionStep('cabinetFormed')" class="btn-game w-full p-3 rounded-xl border text-left flex justify-between items-center gap-2 ${t.stepDone.cabinetFormed ? 'border-emerald-500 bg-emerald-950/30' : 'border-slate-700 bg-slate-950'}">
                                 <div>
                                     <div class="font-bold text-xs text-white">3. Pengesahan Susunan Kabinet Kerja</div>
-                                    <div class="text-[10px] text-slate-400">Menetapkan menteri bidang ekonomi, keuangan, pendidikan & infrastruktur.</div>
+                                    <div class="text-[10px] text-slate-400">Menetapkan menteri bidang ekonomi, keuangan & infrastruktur.</div>
                                 </div>
-                                <span class="text-xs font-bold ${t.stepDone.cabinetFormed ? 'text-emerald-400' : 'text-amber-400'}">${t.stepDone.cabinetFormed ? '✓ Selesai' : 'Sahkan'}</span>
+                                <span class="text-xs font-bold shrink-0 ${t.stepDone.cabinetFormed ? 'text-emerald-400' : 'text-amber-400'}">${t.stepDone.cabinetFormed ? '✓ Selesai' : 'Sahkan'}</span>
                             </button>
                         </div>
                     </div>
 
-                    <button onclick="inaugurateGovernment()" ${!allReady ? 'disabled' : ''} class="btn-game w-full py-3 mt-3 ${allReady ? 'bg-emerald-600 hover:bg-emerald-500 text-white' : 'bg-slate-800 text-slate-500 cursor-not-allowed'} font-display font-extrabold text-xs rounded-xl shadow">
+                    <button onclick="inaugurateGovernment()" ${!allReady ? 'disabled' : ''} class="btn-game w-full py-3 ${allReady ? 'bg-emerald-600 hover:bg-emerald-500 text-white' : 'bg-slate-800 text-slate-500 cursor-not-allowed'} font-display font-extrabold text-xs rounded-xl shadow">
                         🎖️ Pelantikan Resmi & Mulai Pemerintahan →
                     </button>
                 </div>
 
-                <div class="col-span-7 bg-slate-900/90 border border-slate-700 rounded-2xl p-4 flex flex-col justify-between overflow-y-auto">
-                    <div class="space-y-2">
-                        <div class="flex justify-between items-center">
+                <div class="lg:col-span-7 bg-slate-900/90 border border-slate-700 rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between lg:overflow-y-auto">
+                    <div class="space-y-2.5">
+                        <div class="flex flex-wrap justify-between items-center gap-1">
                             <span class="text-[10px] font-bold uppercase text-emerald-400">Susunan Calon Kabinet & Mitra Koalisi DPR</span>
-                            <span class="text-[10px] text-slate-400">Klik partai untuk mengajak koalisi DPR</span>
+                            <span class="text-[10px] text-slate-400">Tap partai untuk ajak koalisi</span>
                         </div>
 
-                        <div class="flex flex-wrap gap-1.5 pb-2 border-b border-slate-800">
+                        <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 pb-2 border-b border-slate-800">
                             ${PARTIES.slice(0, 6).map(p => {
                                 const joined = t.coalitionParties.includes(p.id);
                                 return `
-                                    <button onclick="toggleTransitionCoalition('${p.id}')" class="btn-game px-2.5 py-1 rounded-lg border text-[10px] font-bold flex items-center gap-1.5 ${joined ? 'border-emerald-400 bg-emerald-950/40 text-white' : 'border-slate-700 bg-slate-950 text-slate-400'}">
-                                        <span class="w-3 h-3">${renderPartyLogoSvg(p.logoType, p.color)}</span>
-                                        ${p.short} (${p.seatsPct}%)
+                                    <button onclick="toggleTransitionCoalition('${p.id}')" class="btn-game px-2.5 py-1.5 rounded-lg border text-[10px] font-bold flex items-center gap-1.5 ${joined ? 'border-emerald-400 bg-emerald-950/40 text-white' : 'border-slate-700 bg-slate-950 text-slate-400'}">
+                                        <span class="w-3.5 h-3.5 shrink-0">${renderPartyLogoSvg(p.logoType, p.color)}</span>
+                                        <span class="truncate">${p.short} (${p.seatsPct}%)</span>
                                     </button>
                                 `;
                             }).join('')}
                         </div>
 
-                        <div class="space-y-1.5 max-h-64 overflow-y-auto pr-1">
+                        <div class="space-y-1.5 lg:max-h-64 overflow-y-auto pr-1">
                             ${t.cabinet.map((m) => `
-                                <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex justify-between items-center text-xs">
-                                    <div>
-                                        <div class="text-[10px] text-amber-400 font-bold">${m.role}</div>
-                                        <div class="font-bold text-white">${m.minister} <span class="text-[10px] font-normal text-slate-400">(${m.party})</span></div>
+                                <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex justify-between items-center gap-2 text-xs">
+                                    <div class="min-w-0">
+                                        <div class="text-[10px] text-amber-400 font-bold truncate">${m.role}</div>
+                                        <div class="font-bold text-white truncate">${m.minister} <span class="text-[10px] font-normal text-slate-400">(${m.party})</span></div>
                                     </div>
-                                    <div class="text-right text-[10px]">
-                                        <div class="text-emerald-400 font-bold">Kompetensi: ${m.competence}%</div>
-                                        <div class="text-sky-400">Integritas: ${m.integrity}%</div>
+                                    <div class="text-right text-[10px] shrink-0">
+                                        <div class="text-emerald-400 font-bold">Komp: ${m.competence}%</div>
+                                        <div class="text-sky-400">Integ: ${m.integrity}%</div>
                                     </div>
                                 </div>
                             `).join('')}
@@ -2615,7 +2586,7 @@
     }
 
     /**
-     * FASE 7: PEMERINTAHAN, KABINET, KEBIJAKAN, APBN, DPR & KRISIS
+     * FASE 7: PEMERINTAHAN, KABINET, KEBIJAKAN, APBN, DPR & KRISIS (RESPONSIVE)
      */
     function renderPhase7Government(ws) {
         const gov = gameState.government;
@@ -2623,8 +2594,8 @@
         const qInYear = ((gov.quarter - 1) % 4) + 1;
 
         ws.innerHTML = `
-            <div class="w-full h-full grid grid-cols-12 gap-3 p-3 overflow-hidden animate-panel">
-                <div class="col-span-4 bg-slate-900/90 border border-slate-700 rounded-2xl p-3 flex flex-col justify-between overflow-y-auto">
+            <div class="w-full lg:h-full grid grid-cols-1 lg:grid-cols-12 gap-3 p-2.5 sm:p-3 lg:overflow-hidden animate-panel">
+                <div class="lg:col-span-4 bg-slate-900/90 border border-slate-700 rounded-2xl p-3 flex flex-col justify-between lg:overflow-y-auto gap-2.5">
                     <div class="space-y-2.5">
                         <div class="flex items-center gap-2.5 border-b border-slate-800 pb-2">
                             <div class="w-11 h-11 shrink-0">
@@ -2652,32 +2623,32 @@
                             </div>
                             <div class="p-2 rounded-xl bg-slate-950 border border-slate-800">
                                 <div class="text-slate-400">Sisa Anggaran APBN</div>
-                                <div class="font-bold text-[11px] text-amber-300">${formatRupiah(gov.apbnBudget)}</div>
+                                <div class="font-bold text-[11px] text-amber-300">${formatRupiah(gov.apbnBudget, true)}</div>
                             </div>
                         </div>
 
                         <div class="grid grid-cols-2 gap-1.5 pt-1">
-                            <button onclick="govActiveTab='overview'; render();" class="btn-game py-1.5 px-2 rounded-lg text-[10px] font-bold border ${govActiveTab==='overview' ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-950 text-slate-300 border-slate-700'}">📋 Ringkasan & DPR</button>
-                            <button onclick="govActiveTab='policies'; render();" class="btn-game py-1.5 px-2 rounded-lg text-[10px] font-bold border ${govActiveTab==='policies' ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-950 text-slate-300 border-slate-700'}">🏗️ Kebijakan & APBN</button>
-                            <button onclick="govActiveTab='cabinet'; render();" class="btn-game py-1.5 px-2 rounded-lg text-[10px] font-bold border ${govActiveTab==='cabinet' ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-950 text-slate-300 border-slate-700'}">👔 Kabinet & Menteri</button>
-                            <button onclick="govActiveTab='reports'; render();" class="btn-game py-1.5 px-2 rounded-lg text-[10px] font-bold border ${govActiveTab==='reports' ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-950 text-slate-300 border-slate-700'}">📑 Laporan Berkala</button>
+                            <button onclick="govActiveTab='overview'; render();" class="btn-game py-2 px-2 rounded-lg text-[10px] font-bold border ${govActiveTab==='overview' ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-950 text-slate-300 border-slate-700'}">📋 Ringkasan & DPR</button>
+                            <button onclick="govActiveTab='policies'; render();" class="btn-game py-2 px-2 rounded-lg text-[10px] font-bold border ${govActiveTab==='policies' ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-950 text-slate-300 border-slate-700'}">🏗️ Kebijakan & APBN</button>
+                            <button onclick="govActiveTab='cabinet'; render();" class="btn-game py-2 px-2 rounded-lg text-[10px] font-bold border ${govActiveTab==='cabinet' ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-950 text-slate-300 border-slate-700'}">👔 Kabinet & Menteri</button>
+                            <button onclick="govActiveTab='reports'; render();" class="btn-game py-2 px-2 rounded-lg text-[10px] font-bold border ${govActiveTab==='reports' ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-950 text-slate-300 border-slate-700'}">📑 Laporan Berkala</button>
                         </div>
                     </div>
 
-                    <button onclick="advanceGovernmentQuarter()" class="btn-game w-full py-2.5 mt-2 bg-gradient-to-r from-emerald-700 to-teal-600 text-white font-display font-extrabold text-xs rounded-xl shadow">
+                    <button onclick="advanceGovernmentQuarter()" class="btn-game w-full py-3 bg-gradient-to-r from-emerald-700 to-teal-600 text-white font-display font-extrabold text-xs rounded-xl shadow">
                         Lanjut Kuartal Pemerintahan Berikutnya →
                     </button>
                 </div>
 
-                <div class="col-span-8 bg-slate-900/90 border border-slate-700 rounded-2xl p-3 flex flex-col gap-2.5 overflow-y-auto">
+                <div class="lg:col-span-8 bg-slate-900/90 border border-slate-700 rounded-2xl p-3 flex flex-col gap-2.5 lg:overflow-y-auto">
                     ${gov.activeCrisis ? `
                         <div class="p-3 rounded-xl bg-red-950/70 border-2 border-red-500 space-y-2 animate-panel">
                             <div class="flex justify-between items-center">
-                                <span class="text-[10px] font-extrabold uppercase text-red-300">⚠️ KRISIS NASIONAL MEMBUTUHKAN KEPUTUSAN</span>
+                                <span class="text-[10px] font-extrabold uppercase text-red-300">⚠️ KRISIS NASIONAL</span>
                                 <span class="text-[10px] text-amber-300 font-bold">Wajib Direspons</span>
                             </div>
                             <div class="font-display font-bold text-sm text-white">${gov.activeCrisis.title}</div>
-                            <p class="text-[11px] text-slate-200">${gov.activeCrisis.desc}</p>
+                            <p class="text-[11px] text-slate-200 leading-relaxed">${gov.activeCrisis.desc}</p>
                             <div class="space-y-1.5 pt-1">
                                 ${gov.activeCrisis.options.map((opt, i) => `
                                     <button onclick="resolveNationalCrisis(${i})" class="btn-game w-full p-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-left">
@@ -2700,27 +2671,27 @@
         if (govActiveTab === 'policies') {
             return `
                 <div class="space-y-2">
-                    <div class="flex justify-between items-center">
+                    <div class="flex flex-wrap justify-between items-center gap-1">
                         <span class="text-[10px] font-bold uppercase text-amber-400">Penyusunan Program Kerja & Alokasi APBN</span>
-                        <span class="text-[10px] text-slate-400">Persetujuan DPR dibutuhkan jika dukungan &lt; 50%</span>
+                        <span class="text-[10px] text-slate-400">Butuh lobi DPR jika dukungan &lt; 50%</span>
                     </div>
                     <div class="space-y-2">
                         ${GOV_POLICIES_CATALOG.map(pol => {
                             const running = gov.activePrograms.some(p => p.id === pol.id);
                             const canFund = gov.apbnBudget >= pol.cost;
                             return `
-                                <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex justify-between items-start gap-3">
+                                <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row justify-between sm:items-start gap-2.5">
                                     <div class="space-y-1 flex-1">
-                                        <div class="flex items-center gap-2">
+                                        <div class="flex items-center gap-2 flex-wrap">
                                             <span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-sky-500/20 text-sky-300">${pol.sector}</span>
                                             <span class="font-bold text-xs text-white">${pol.title}</span>
                                         </div>
                                         <div class="text-[10px] text-slate-300">Target: ${pol.target}</div>
                                         <div class="text-[10px] text-rose-300">Risiko: ${pol.risk}</div>
-                                        <div class="text-[10px] text-emerald-400 font-semibold">Dampak: ${pol.impactDesc} • Durasi: ${pol.durationQuarters} Kuartal</div>
+                                        <div class="text-[10px] text-emerald-400 font-semibold">Dampak: ${pol.impactDesc} • ${pol.durationQuarters} Kuartal</div>
                                     </div>
-                                    <button onclick="enactGovPolicy('${pol.id}')" ${running || !canFund ? 'disabled' : ''} class="btn-game px-3 py-2 rounded-xl text-[10px] font-bold shrink-0 ${running ? 'bg-emerald-900/50 text-emerald-300 border border-emerald-500/40' : canFund ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-500'}">
-                                        ${running ? 'Sedang Berjalan' : `Sahkan (${formatRupiah(pol.cost)})`}
+                                    <button onclick="enactGovPolicy('${pol.id}')" ${running || !canFund ? 'disabled' : ''} class="btn-game px-3 py-2 rounded-xl text-[10px] font-bold self-start sm:self-center shrink-0 ${running ? 'bg-emerald-900/50 text-emerald-300 border border-emerald-500/40' : canFund ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-500'}">
+                                        ${running ? 'Sedang Berjalan' : `Sahkan (${formatRupiah(pol.cost, true)})`}
                                     </button>
                                 </div>
                             `;
@@ -2734,14 +2705,14 @@
                     <span class="text-[10px] font-bold uppercase text-amber-400">Evaluasi Kinerja & Reshuffle Menteri Kabinet</span>
                     <div class="space-y-2">
                         ${gameState.transition.cabinet.map((m, idx) => `
-                            <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex justify-between items-center gap-2 text-xs">
+                            <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row justify-between sm:items-center gap-2 text-xs">
                                 <div>
                                     <div class="text-[10px] text-amber-400 font-bold">${m.role}</div>
                                     <div class="font-bold text-white">${m.minister} <span class="text-[10px] font-normal text-slate-400">(${m.party})</span></div>
                                     <div class="text-[10px] text-slate-300 mt-0.5">Kinerja: <strong class="${m.performance >= 75 ? 'text-emerald-400' : 'text-rose-400'}">${m.performance}%</strong> • Integritas: <strong>${m.integrity}%</strong></div>
                                 </div>
-                                <button onclick="reshuffleMinister(${idx})" class="btn-game px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-bold text-amber-300">
-                                    🔄 Ganti / Reshuffle
+                                <button onclick="reshuffleMinister(${idx})" class="btn-game px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-bold text-amber-300 self-start sm:self-center shrink-0">
+                                    🔄 Reshuffle
                                 </button>
                             </div>
                         `).join('')}
@@ -2754,7 +2725,7 @@
                     <span class="text-[10px] font-bold uppercase text-amber-400">Laporan Berkala & Evaluasi Program Pemerintah</span>
                     <div class="space-y-1.5 max-h-72 overflow-y-auto pr-1">
                         ${gov.reports.slice().reverse().map(r => `
-                            <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-slate-200">${r}</div>
+                            <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-slate-200 leading-relaxed">${r}</div>
                         `).join('')}
                     </div>
                 </div>
@@ -2764,26 +2735,26 @@
         return `
             <div class="space-y-2.5">
                 <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                    <div class="flex justify-between items-center">
+                    <div class="flex flex-wrap justify-between items-center gap-1">
                         <span class="text-[10px] font-bold uppercase text-sky-400">Hubungan Kelembagaan Eksekutif & DPR RI</span>
                         <span class="text-[10px] font-bold ${gov.dprSupportPct >= 50 ? 'text-emerald-400' : 'text-amber-400'}">${gov.dprSupportPct >= 50 ? 'Mayoritas Koalisi Terjaga' : 'Minoritas (Butuh Lobi RUU)'}</span>
                     </div>
-                    <p class="text-[11px] text-slate-300">Pengesahan RAPBN dan RUU strategis membutuhkan persetujuan bersama Presiden dan DPR RI.</p>
-                    <div class="flex flex-wrap gap-2">
-                        <button onclick="lobbyDPR()" class="btn-game px-3 py-1.5 rounded-lg bg-sky-800 hover:bg-sky-700 text-white font-bold text-[10px]">
-                            🤝 Rapat Konsultasi & Lobi Fraksi DPR (+5% Dukungan DPR)
+                    <p class="text-[11px] text-slate-300 leading-relaxed">Pengesahan RAPBN dan RUU strategis membutuhkan persetujuan bersama Presiden dan DPR RI.</p>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <button onclick="lobbyDPR()" class="btn-game px-3 py-2 rounded-lg bg-sky-800 hover:bg-sky-700 text-white font-bold text-[10px]">
+                            🤝 Rapat Konsultasi & Lobi DPR (+5% Dukungan)
                         </button>
-                        <button onclick="govActiveTab='policies'; render();" class="btn-game px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold text-[10px]">
+                        <button onclick="govActiveTab='policies'; render();" class="btn-game px-3 py-2 rounded-lg bg-amber-500 text-slate-950 font-bold text-[10px]">
                             + Ajukan Program Kerja APBN
                         </button>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
                         <div class="text-[10px] font-bold text-emerald-400 uppercase mb-1">Program Kerja Aktif (${gov.activePrograms.length})</div>
                         ${gov.activePrograms.length === 0 ? `<div class="text-[10px] text-slate-400">Belum ada program strategis berjalan.</div>` : gov.activePrograms.map(p => `
-                            <div class="text-[10px] text-white border-b border-slate-800 py-1 flex justify-between">
+                            <div class="text-[10px] text-white border-b border-slate-800 py-1 flex justify-between gap-2">
                                 <span class="truncate">${p.title}</span>
                                 <span class="text-amber-300 shrink-0">Sisa ${p.remainingQuarters} K</span>
                             </div>
@@ -2903,7 +2874,7 @@
     }
 
     /**
-     * FASE 8: KARIER POLITIK LANJUTAN JIKA KALAH PEMILU
+     * FASE 8: KARIER POLITIK LANJUTAN JIKA KALAH PEMILU (RESPONSIVE)
      */
     function enterPostLossCareerPhase() {
         AudioEngine.playClick();
@@ -2923,8 +2894,8 @@
         const qInYear = ((pl.quarter - 1) % 4) + 1;
 
         ws.innerHTML = `
-            <div class="w-full h-full grid grid-cols-12 gap-3 p-3 overflow-hidden animate-panel">
-                <div class="col-span-4 bg-slate-900/90 border border-slate-700 rounded-2xl p-3 flex flex-col justify-between overflow-y-auto">
+            <div class="w-full lg:h-full grid grid-cols-1 lg:grid-cols-12 gap-3 p-2.5 sm:p-3 lg:overflow-hidden animate-panel">
+                <div class="lg:col-span-4 bg-slate-900/90 border border-slate-700 rounded-2xl p-3 flex flex-col justify-between lg:overflow-y-auto gap-2.5">
                     <div class="space-y-2.5">
                         <div class="border-b border-slate-800 pb-2">
                             <span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-purple-700 text-white">${gameState.currentOfficeTitle}</span>
@@ -2944,10 +2915,10 @@
                         </div>
 
                         <div>
-                            <span class="text-[10px] font-bold uppercase text-amber-400 block mb-1">Pilih Jalur Karier Politik Lanjutan</span>
-                            <div class="space-y-1">
+                            <span class="text-[10px] font-bold uppercase text-amber-400 block mb-1.5">Pilih Jalur Karier Politik Lanjutan</span>
+                            <div class="space-y-1.5">
                                 ${POST_LOSS_PATHS.map(path => `
-                                    <button onclick="selectPostLossPath('${path.id}')" class="btn-game w-full p-2 rounded-xl border text-left text-[11px] ${pl.selectedPathId === path.id ? 'border-amber-400 bg-slate-800 text-white font-bold' : 'border-slate-800 bg-slate-950 text-slate-400'}">
+                                    <button onclick="selectPostLossPath('${path.id}')" class="btn-game w-full p-2.5 rounded-xl border text-left text-xs ${pl.selectedPathId === path.id ? 'border-amber-400 bg-slate-800 text-white font-bold' : 'border-slate-800 bg-slate-950 text-slate-400'}">
                                         ${path.title}
                                     </button>
                                 `).join('')}
@@ -2955,37 +2926,37 @@
                         </div>
                     </div>
 
-                    <button onclick="advancePostLossQuarter()" class="btn-game w-full py-2.5 mt-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-extrabold text-xs rounded-xl shadow">
+                    <button onclick="advancePostLossQuarter()" class="btn-game w-full py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-extrabold text-xs rounded-xl shadow">
                         Lanjut Kuartal Politik Berikutnya →
                     </button>
                 </div>
 
-                <div class="col-span-8 bg-slate-900/90 border border-slate-700 rounded-2xl p-3 flex flex-col justify-between overflow-y-auto">
+                <div class="lg:col-span-8 bg-slate-900/90 border border-slate-700 rounded-2xl p-3 flex flex-col justify-between lg:overflow-y-auto gap-3">
                     <div class="space-y-2.5">
                         <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
                             <div class="font-display font-bold text-xs text-amber-400">${activePath.title}</div>
-                            <p class="text-[11px] text-slate-300 mt-1">${activePath.desc}</p>
+                            <p class="text-[11px] text-slate-300 mt-1 leading-relaxed">${activePath.desc}</p>
                         </div>
 
-                        <span class="text-[10px] font-bold uppercase text-emerald-400">Aksi Strategis & Pembangunan Rekam Jejak</span>
+                        <span class="text-[10px] font-bold uppercase text-emerald-400 block">Aksi Strategis & Pembangunan Rekam Jejak</span>
                         <div class="space-y-2">
                             ${activePath.actions.map(act => `
-                                <button onclick="executePostLossAction('${act.id}')" class="btn-game w-full p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-left flex justify-between items-center gap-2">
+                                <button onclick="executePostLossAction('${act.id}')" class="btn-game w-full p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-left flex flex-col sm:flex-row justify-between sm:items-center gap-2">
                                     <div>
                                         <div class="font-bold text-xs text-white">${act.title}</div>
                                         <div class="text-[10px] text-slate-400 mt-0.5">${act.desc}</div>
                                         <div class="text-[10px] text-emerald-400 font-semibold mt-1">${act.eff}</div>
                                     </div>
-                                    <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold text-[10px] shrink-0">Jalankan</span>
+                                    <span class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-[10px] self-start sm:self-center shrink-0">Jalankan</span>
                                 </button>
                             `).join('')}
                         </div>
                     </div>
 
-                    <div class="mt-2 pt-2 border-t border-slate-800">
+                    <div class="pt-2 border-t border-slate-800">
                         <div class="text-[10px] font-bold text-slate-400 mb-1">Riwayat Perjalanan Politik Lintas Tahun</div>
                         <div class="max-h-28 overflow-y-auto space-y-1">
-                            ${pl.careerLog.slice().reverse().map(l => `<div class="text-[10px] text-slate-300 bg-slate-950 p-1.5 rounded-lg">${l}</div>`).join('')}
+                            ${pl.careerLog.slice().reverse().map(l => `<div class="text-[10px] text-slate-300 bg-slate-950 p-2 rounded-lg">${l}</div>`).join('')}
                         </div>
                     </div>
                 </div>
@@ -3063,45 +3034,43 @@
         const primaryParty = getPrimaryParty();
 
         if (type === 'profile') {
-            title = 'Profil Tokoh, Kartu Tanda Anggota (KTA) Partai & Rekam Jejak';
+            title = 'Profil Tokoh, KTA Partai & Rekam Jejak';
             html = `
                 <div class="space-y-3 text-xs">
-                    <div class="flex items-center gap-4 bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <div class="flex items-center gap-3 bg-slate-950 p-3 rounded-xl border border-slate-800">
                         <div class="w-16 h-16 shrink-0">${renderCandidateSVG({ hairColor: gameState.avatarHair, suitColor: gameState.avatarSuit, peci: gameState.avatarPeci, badgeNum: gameState.candidateNumber, customPhoto: gameState.candidatePhotoDataUrl })}</div>
-                        <div class="flex-1 space-y-1">
+                        <div class="flex-1 space-y-1 min-w-0">
                             <label class="text-[10px] font-bold text-amber-400 block">Nama Tokoh</label>
-                            <input type="text" value="${gameState.candidateName}" oninput="updateCandidateNameLive(this.value, 'main'); updateTopHUD();" class="w-full px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-white font-bold text-xs">
-                            <div class="text-[10px] text-emerald-400">Jabatan: <strong>${gameState.currentOfficeTitle}</strong> • Periode ${gameState.periodNumber}</div>
+                            <input type="text" value="${gameState.candidateName}" oninput="updateCandidateNameLive(this.value, 'main'); updateTopHUD();" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-bold text-xs">
+                            <div class="text-[10px] text-emerald-400 truncate">Jabatan: <strong>${gameState.currentOfficeTitle}</strong></div>
                         </div>
                     </div>
                     ${gameState.candidacyType === 'party' ? `
-                        <div class="p-3 rounded-xl bg-gradient-to-r from-slate-950 to-slate-900 border border-emerald-500/40 flex items-center justify-between gap-3">
-                            <div class="flex items-center gap-2.5">
-                                <div class="w-9 h-9 p-1 rounded-lg bg-slate-800">${renderPartyLogoSvg(primaryParty.logoType, primaryParty.color)}</div>
-                                <div>
-                                    <div class="text-[9px] uppercase font-bold text-emerald-400">Kartu Anggota Resmi Partai</div>
-                                    <div class="font-bold text-white">${primaryParty.name}</div>
-                                    <div class="text-[10px] text-slate-400">Loyalitas Kader: <strong class="text-amber-300">${gameState.partyLoyalty}%</strong> • ${primaryParty.motto}</div>
-                                </div>
+                        <div class="p-3 rounded-xl bg-gradient-to-r from-slate-950 to-slate-900 border border-emerald-500/40 flex items-center gap-3">
+                            <div class="w-10 h-10 p-1 rounded-lg bg-slate-800 shrink-0">${renderPartyLogoSvg(primaryParty.logoType, primaryParty.color)}</div>
+                            <div class="min-w-0">
+                                <div class="text-[9px] uppercase font-bold text-emerald-400">Kartu Anggota Resmi Partai</div>
+                                <div class="font-bold text-white truncate">${primaryParty.name}</div>
+                                <div class="text-[10px] text-slate-400">Loyalitas: <strong class="text-amber-300">${gameState.partyLoyalty}%</strong> • ${primaryParty.motto}</div>
                             </div>
                         </div>
                     ` : ''}
                     <div class="grid grid-cols-3 gap-2 text-center">
-                        <div class="p-2 rounded-xl bg-slate-950 border border-slate-800"><div class="text-[10px] text-slate-400">Popularitas</div><div class="font-bold text-amber-300">${gameState.popularity}%</div></div>
-                        <div class="p-2 rounded-xl bg-slate-950 border border-slate-800"><div class="text-[10px] text-slate-400">Integritas</div><div class="font-bold text-emerald-400">${Math.round(gameState.integrity)}%</div></div>
-                        <div class="p-2 rounded-xl bg-slate-950 border border-slate-800"><div class="text-[10px] text-slate-400">Pengaruh Politik</div><div class="font-bold text-sky-400">${gameState.politicalInfluence}%</div></div>
+                        <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800"><div class="text-[10px] text-slate-400">Popularitas</div><div class="font-bold text-amber-300">${gameState.popularity}%</div></div>
+                        <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800"><div class="text-[10px] text-slate-400">Integritas</div><div class="font-bold text-emerald-400">${Math.round(gameState.integrity)}%</div></div>
+                        <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800"><div class="text-[10px] text-slate-400">Pengaruh</div><div class="font-bold text-sky-400">${gameState.politicalInfluence}%</div></div>
                     </div>
-                    <label class="btn-game cursor-pointer inline-block px-3 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-[11px]">
+                    <label class="btn-game cursor-pointer inline-block px-4 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">
                         📷 Unggah Foto Baru <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(this, 'main')">
                     </label>
                 </div>
             `;
         } else if (type === 'map') {
-            title = 'Peta & Radar 84 Dapil Se-Indonesia (Aceh - Papua)';
+            title = 'Peta & Radar 84 Dapil (Aceh - Papua)';
             const filtered = DAPILS.filter(d => uiFilterProvince === 'ALL' || d.province === uiFilterProvince);
             html = `
-                <div class="space-y-2 text-xs">
-                    <select onchange="uiFilterProvince=this.value; openFeatureModal('map');" class="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white">
+                <div class="space-y-2.5 text-xs">
+                    <select onchange="uiFilterProvince=this.value; openFeatureModal('map');" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white">
                         <option value="ALL">Semua Provinsi (38 Provinsi • 84 Dapil)</option>
                         ${PROVINCES_LIST.map(p => `<option value="${p}" ${uiFilterProvince === p ? 'selected' : ''}>${p}</option>`).join('')}
                     </select>
@@ -3110,14 +3079,14 @@
                             const fc = getDapilForecast(d.id);
                             return `
                                 <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex justify-between items-center gap-2">
-                                    <div>
+                                    <div class="min-w-0">
                                         <div class="font-bold text-white flex items-center gap-1.5">
-                                            <span class="w-2.5 h-2.5 rounded-full" style="background:${fc.rulingParty.color}"></span>
-                                            ${d.name} <span class="text-[10px] font-normal text-slate-400">(${d.seats} Kursi)</span>
+                                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${fc.rulingParty.color}"></span>
+                                            <span class="truncate">${d.name}</span> <span class="text-[10px] font-normal text-slate-400 shrink-0">(${d.seats} K)</span>
                                         </div>
-                                        <div class="text-[10px] text-slate-400">Penguasa: ${fc.rulingParty.name} • ${d.province}</div>
+                                        <div class="text-[10px] text-slate-400 truncate">Penguasa: ${fc.rulingParty.short} • ${d.province}</div>
                                     </div>
-                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${fc.status.cls}">Suara Kita: ${fc.player}%</span>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded border shrink-0 ${fc.status.cls}">${fc.player}%</span>
                                 </div>
                             `;
                         }).join('')}
@@ -3125,20 +3094,20 @@
                 </div>
             `;
         } else if (type === 'finance') {
-            title = 'Rincian Keuangan Kampanye & Politik (Min. 600 Miliar)';
+            title = 'Rincian Keuangan Kampanye & Politik';
             html = `
                 <div class="space-y-2.5 text-xs">
-                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex justify-between items-center">
+                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex justify-between items-center gap-2">
                         <div><div class="font-bold text-white">Dana Pribadi</div><div class="text-[10px] text-slate-400">Aset likuid pribadi kandidat</div></div>
-                        <span class="font-bold text-amber-300 text-sm">${formatRupiah(gameState.budgetPribadi)}</span>
+                        <span class="font-bold text-amber-300 text-xs sm:text-sm shrink-0">${formatRupiah(gameState.budgetPribadi)}</span>
                     </div>
-                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex justify-between items-center">
+                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex justify-between items-center gap-2">
                         <div><div class="font-bold text-white">Dana Partai</div><div class="text-[10px] text-slate-400">Kontribusi kas partai pengusung</div></div>
-                        <span class="font-bold text-amber-300 text-sm">${formatRupiah(gameState.budgetPartai)}</span>
+                        <span class="font-bold text-amber-300 text-xs sm:text-sm shrink-0">${formatRupiah(gameState.budgetPartai)}</span>
                     </div>
-                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex justify-between items-center">
-                        <div><div class="font-bold text-white">Dana Kampanye (Sumbangan/Donatur)</div><div class="text-[10px] text-slate-400">Rekening Khusus Dana Kampanye</div></div>
-                        <span class="font-bold text-amber-300 text-sm">${formatRupiah(gameState.budgetKampanye)}</span>
+                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex justify-between items-center gap-2">
+                        <div><div class="font-bold text-white">Dana Kampanye</div><div class="text-[10px] text-slate-400">Rekening Khusus Dana Kampanye</div></div>
+                        <span class="font-bold text-amber-300 text-xs sm:text-sm shrink-0">${formatRupiah(gameState.budgetKampanye)}</span>
                     </div>
                 </div>
             `;
@@ -3146,14 +3115,14 @@
             title = 'Intelijen Rekam Jejak & Bukti Hukum';
             html = `
                 <div class="space-y-3 text-xs">
-                    <p class="text-slate-300">Selidiki rekam jejak lawan atau kumpulkan bukti pelanggaran pemilu yang juga memperkuat peluang gugatan sengketa di Mahkamah Konstitusi.</p>
-                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
+                    <p class="text-slate-300 leading-relaxed">Selidiki rekam jejak lawan atau kumpulkan bukti pelanggaran pemilu yang juga memperkuat peluang gugatan sengketa di Mahkamah Konstitusi.</p>
+                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
                         <div class="font-bold text-white">Lawan 1: ${gameState.rivalsIntel.rival1.name}</div>
-                        <div class="text-[10px] text-amber-300">Status Temuan: ${gameState.rivalsIntel.rival1.scandal}</div>
-                        <div class="flex gap-2 pt-1">
-                            <button onclick="investigateRival('rival1')" class="btn-game px-3 py-1.5 bg-sky-800 text-white font-bold rounded-lg text-[10px]">🔍 Kumpulkan Bukti & Investigasi</button>
+                        <div class="text-[11px] text-amber-300">Status Temuan: ${gameState.rivalsIntel.rival1.scandal}</div>
+                        <div class="flex flex-col sm:flex-row gap-2 pt-1">
+                            <button onclick="investigateRival('rival1')" class="btn-game px-3 py-2 bg-sky-800 text-white font-bold rounded-lg text-[11px]">🔍 Kumpulkan Bukti & Investigasi</button>
                             ${gameState.rivalsIntel.rival1.scandal !== 'Belum diinvestigasi' && !gameState.rivalsIntel.rival1.exposed ? `
-                                <button onclick="exposeRival('rival1')" class="btn-game px-3 py-1.5 bg-red-800 text-white font-bold rounded-lg text-[10px]">📢 Publikasikan ke Media</button>
+                                <button onclick="exposeRival('rival1')" class="btn-game px-3 py-2 bg-red-800 text-white font-bold rounded-lg text-[11px]">📢 Publikasikan ke Media</button>
                             ` : ''}
                         </div>
                     </div>
@@ -3168,16 +3137,16 @@
                 html = `
                     <div class="space-y-2.5 text-xs">
                         <div class="grid grid-cols-3 gap-2">
-                            <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800"><div class="text-[10px] text-slate-400">Total Suara</div><div class="font-bold text-white">${res.playerTotalVotes.toLocaleString('id-ID')}</div></div>
+                            <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800"><div class="text-[10px] text-slate-400">Total Suara</div><div class="font-bold text-white truncate">${res.playerTotalVotes.toLocaleString('id-ID')}</div></div>
                             <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800"><div class="text-[10px] text-slate-400">Persentase</div><div class="font-bold text-amber-300">${res.playerPct}%</div></div>
                             <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800"><div class="text-[10px] text-slate-400">Status Hasil</div><div class="font-bold ${res.won ? 'text-emerald-400' : 'text-rose-400'}">${res.won ? 'MENANG' : 'KALAH'}</div></div>
                         </div>
-                        <div class="text-[10px] font-bold uppercase text-amber-400">Distribusi Suara Per Wilayah (84 Dapil Simulasi)</div>
+                        <div class="text-[10px] font-bold uppercase text-amber-400">Distribusi Suara Per Wilayah (84 Dapil)</div>
                         <div class="max-h-52 overflow-y-auto space-y-1 pr-1">
                             ${res.regionalBreakdown.map(r => `
-                                <div class="p-2 rounded-lg bg-slate-950 border border-slate-800 flex justify-between text-[11px]">
-                                    <span>${r.name} (${r.province})</span>
-                                    <span class="font-bold text-emerald-400">${r.pct}% (${r.votes.toLocaleString('id-ID')})</span>
+                                <div class="p-2 rounded-lg bg-slate-950 border border-slate-800 flex justify-between gap-2 text-[11px]">
+                                    <span class="truncate">${r.name} (${r.province})</span>
+                                    <span class="font-bold text-emerald-400 shrink-0">${r.pct}%</span>
                                 </div>
                             `).join('')}
                         </div>
@@ -3188,45 +3157,45 @@
             title = 'Ringkasan Pengelolaan APBN Pemerintahan';
             html = `
                 <div class="space-y-2 text-xs">
-                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex justify-between">
+                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex justify-between gap-2">
                         <span>Sisa Anggaran Pembangunan Strategis</span>
-                        <strong class="text-amber-300">${formatRupiah(gameState.government.apbnBudget)}</strong>
+                        <strong class="text-amber-300 shrink-0">${formatRupiah(gameState.government.apbnBudget)}</strong>
                     </div>
-                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex justify-between">
+                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex justify-between gap-2">
                         <span>Pertumbuhan Ekonomi Nasional</span>
-                        <strong class="text-emerald-400">+${gameState.government.economicGrowth.toFixed(1)}%</strong>
+                        <strong class="text-emerald-400 shrink-0">+${gameState.government.economicGrowth.toFixed(1)}%</strong>
                     </div>
                 </div>
             `;
         } else if (type === 'pwa_guide' || type === 'settings') {
-            title = 'Pengaturan & Status Aplikasi PWA Mandiri (Offline-First)';
+            title = 'Pengaturan & Status Aplikasi PWA Mandiri';
             const vol = Math.round(gameState.settings.bgmVolume * 100);
             html = `
                 <div class="space-y-3 text-xs">
                     <div class="p-3 rounded-xl bg-slate-950 border border-emerald-500/40 space-y-1.5">
-                        <div class="font-bold text-emerald-400">Arsitektur Progressive Web App Mandiri (PWA Bukan Pintasan)</div>
+                        <div class="font-bold text-emerald-400">Progressive Web App Mandiri (PWA Bukan Pintasan)</div>
                         <p class="text-[11px] text-slate-300 leading-relaxed">Aplikasi ini berjalan sebagai <strong>Standalone Progressive Web App</strong> dengan Web App Manifest, Service Worker Cache API, dan penyimpanan data lokal persisten. Setelah terpasang, seluruh fitur simulasi tetap berfungsi penuh tanpa koneksi internet.</p>
                         <div class="text-[10px] text-amber-300">Status Jaringan: <strong>${isOfflineMode ? 'Offline (Berjalan Penuh dari Cache Lokal)' : 'Online (Tersinkron Lokal)'}</strong></div>
-                        <div class="text-[10px] text-slate-400">Cara Instal di Browser (Chrome/Edge/Safari): Klik ikon <strong>Instal Aplikasi (Install App)</strong> di bilah alamat browser atau menu browser → <em>Install App</em>.</div>
+                        <div class="text-[10px] text-slate-400">Cara Instal di HP (Chrome Android / Safari iOS): Ketuk menu browser (⋮ atau Bagikan) lalu pilih <strong>Instal Aplikasi / Tambahkan ke Layar Utama</strong>.</div>
                     </div>
                     <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
                         <div class="flex justify-between"><span class="font-bold text-white">Volume Musik Latar (BGM)</span><span class="text-amber-300">${vol}%</span></div>
                         <input type="range" min="0" max="100" value="${vol}" oninput="AudioEngine.setVolume(this.value/100); gameState.settings.bgmVolume=this.value/100;" class="w-full accent-amber-400">
                     </div>
-                    <div class="flex flex-wrap gap-2">
-                        <button onclick="manualSaveGame(); openFeatureModal('settings');" class="btn-game px-3 py-2 bg-emerald-600 text-white font-bold rounded-xl">💾 Simpan Progres</button>
-                        <button onclick="resetEntireGame()" class="btn-game px-3 py-2 bg-red-900 text-white font-bold rounded-xl">Reset Game Baru</button>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="manualSaveGame(); openFeatureModal('settings');" class="btn-game py-2.5 bg-emerald-600 text-white font-bold rounded-xl">💾 Simpan Progres</button>
+                        <button onclick="resetEntireGame()" class="btn-game py-2.5 bg-red-900 text-white font-bold rounded-xl">Reset Game Baru</button>
                     </div>
                 </div>
             `;
         }
 
         box.innerHTML = `
-            <div class="px-4 py-3 bg-slate-950 border-b border-slate-800 flex justify-between items-center">
-                <h3 class="font-display font-bold text-xs text-amber-400">${title}</h3>
-                <button onclick="closeModal()" class="w-6 h-6 rounded bg-slate-800 text-slate-300">✕</button>
+            <div class="px-3.5 py-2.5 bg-slate-950 border-b border-slate-800 flex justify-between items-center gap-2 shrink-0">
+                <h3 class="font-display font-bold text-xs text-amber-400 truncate">${title}</h3>
+                <button onclick="closeModal()" class="w-7 h-7 rounded-lg bg-slate-800 text-slate-300 shrink-0">✕</button>
             </div>
-            <div class="p-4 overflow-y-auto">${html}</div>
+            <div class="p-3.5 overflow-y-auto">${html}</div>
         `;
         overlay.classList.remove('hidden');
         overlay.classList.add('flex');
