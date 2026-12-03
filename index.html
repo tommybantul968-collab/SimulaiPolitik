@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#7F1D1D">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>SIMULASI PEMILU RI: Road to Istana & Senayan</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --font-scale: 1;
+        }
+
+        html {
+            font-size: calc(15px * var(--font-scale));
+        }
+
+        body {
+            background-color: #090D16;
+            color: #F8FAFC;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #game-shell {
+            width: 100vw;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            background: radial-gradient(circle at 50% 0%, #1E293B 0%, #0B1120 75%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        #rotate-overlay {
+            display: none;
+        }
+
+        @media screen and (orientation: portrait) and (max-width: 768px) {
+            #rotate-overlay {
+                display: flex;
+            }
+            #game-shell {
+                display: none;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 9999px;
+        }
+
+        @keyframes floatPhone {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-90deg); }
+        }
+
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .animate-panel {
+            animation: fadeInScale 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .btn-game {
+            transition: transform 0.1s ease, filter 0.15s ease, border-color 0.15s ease;
+        }
+        .btn-game:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+
+        .kpu-stamp {
+            border: 3px double #EF4444;
+            color: #EF4444;
+            transform: rotate(-5deg);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            letter-spacing: 0.1em;
+        }
+
+        .bg-monument {
+            background-image: linear-gradient(to bottom, rgba(11, 17, 32, 0.72), rgba(11, 17, 32, 0.94));
+        }
+    </style>
+</head>
+<body>
+
+<!-- PORTRAIT PROMPT -->
+<div id="rotate-overlay" class="fixed inset-0 z-50 bg-slate-950 text-white flex-col items-center justify-center p-6 text-center">
+    <div class="w-16 h-16 rounded-2xl bg-red-900/40 border border-red-500/40 flex items-center justify-center mb-4">
+        <svg class="w-9 h-9 text-amber-400" style="animation: floatPhone 2s ease-in-out infinite;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="6" y="2" width="12" height="20" rx="2" ry="2"></rect>
+            <line x1="12" y1="18" x2="12.01" y2="18"></line>
+        </svg>
+    </div>
+    <h2 class="font-display font-extrabold text-lg text-amber-400">Putar Perangkat ke Mode Landscape</h2>
+    <p class="text-xs text-slate-300 mt-2 max-w-xs leading-relaxed">
+        <strong>SIMULASI PEMILU RI</strong> dirancang dalam tampilan mendatar (Landscape) agar peta politik dan simulasi berjalan optimal.
+    </p>
+</div>
+
+<!-- GAME SHELL -->
+<div id="game-shell">
+    <!-- TOP HUD BAR -->
+    <header class="h-13 bg-gradient-to-r from-red-950 via-slate-900 to-slate-950 border-b border-slate-700/80 px-3 py-1.5 flex items-center justify-between gap-2 shrink-0 z-30 shadow-lg">
+        <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-red-600 to-red-800 border border-amber-400/50 flex items-center justify-center shrink-0 shadow">
+                <svg class="w-5 h-5 text-amber-300" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2L3 7v2h18V7l-9-5zm-7 9v7H3v2h18v-2h-2v-7h-2v7h-3v-7h-2v7H9v-7H7v7H5v-7H5z"/>
+                </svg>
+            </div>
+            <div class="truncate">
+                <div class="flex items-center gap-1.5">
+                    <span class="font-display font-extrabold text-xs tracking-wide text-white truncate">PEMILU RI</span>
+                    <span id="hud-mode-badge" class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">DPR RI</span>
+                    <span id="hud-countdown-badge" class="hidden md:inline-block text-[10px] font-bold px-1.5 py-0.2 rounded bg-red-600/40 text-red-200 border border-red-400/40">H-75</span>
+                </div>
+                <p id="hud-phase-label" class="text-[10px] text-slate-300 truncate">Fase 1: Pencalonan & Koalisi</p>
+            </div>
+        </div>
+
+        <div id="hud-stats-bar" class="hidden sm:flex items-center gap-2 bg-slate-950/75 border border-slate-700/70 px-2.5 py-1 rounded-xl text-[11px]">
+            <div class="flex items-center gap-1 text-amber-300 font-bold" title="Kas & Keuangan">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>
+                <span id="hud-budget">Rp 1.8 T</span>
+            </div>
+            <span class="text-slate-600">|</span>
+            <div class="flex items-center gap-1 text-emerald-400 font-bold" title="Energi / Tenaga">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                <span id="hud-energy">100/100</span>
+            </div>
+            <span class="text-slate-600">|</span>
+            <div class="flex items-center gap-1 text-sky-400 font-bold" title="Elektabilitas">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+                <span id="hud-electability">8.0%</span>
+            </div>
+            <span class="text-slate-600">|</span>
+            <div class="flex items-center gap-1 font-bold text-yellow-400" id="hud-integrity-wrap" title="Integritas">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <span id="hud-integrity">85%</span>
+            </div>
+        </div>
+
+        <nav class="flex items-center gap-1.5 shrink-0">
+            <button onclick="openFeatureModal('profile')" title="Profil & Edit Calon" class="btn-game flex items-center gap-1 bg-slate-800 hover:bg-slate-700 border border-slate-600/80 px-2 py-1.5 rounded-lg text-[11px] font-semibold text-slate-100">
+                <svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span class="hidden md:inline">Calon</span>
+            </button>
+            <button onclick="openFeatureModal('map')" title="84 Dapil (Aceh - Papua)" class="btn-game flex items-center gap-1 bg-slate-800 hover:bg-slate-700 border border-slate-600/80 px-2 py-1.5 rounded-lg text-[11px] font-semibold text-slate-100">
+                <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+                <span class="hidden md:inline">84 Dapil</span>
+            </button>
+            <button onclick="openFeatureModal('finance')" title="Keuangan" class="btn-game flex items-center gap-1 bg-slate-800 hover:bg-slate-700 border border-slate-600/80 px-2 py-1.5 rounded-lg text-[11px] font-semibold text-slate-100">
+                <svg class="w-4 h-4 text-yellow-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                <span class="hidden lg:inline">Keuangan</span>
+            </button>
+            <button onclick="openFeatureModal('intel')" title="Rekam Jejak & Lawan" class="btn-game flex items-center gap-1 bg-slate-800 hover:bg-slate-700 border border-slate-600/80 px-2 py-1.5 rounded-lg text-[11px] font-semibold text-slate-100">
+                <svg class="w-4 h-4 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <span class="hidden lg:inline">Intel</span>
+            </button>
+            <button onclick="openFeatureModal('news')" title="Survei Nasional" class="btn-game flex items-center gap-1 bg-slate-800 hover:bg-slate-700 border border-slate-600/80 px-2 py-1.5 rounded-lg text-[11px] font-semibold text-slate-100">
+                <svg class="w-4 h-4 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                <span class="hidden md:inline">Survei</span>
+            </button>
+            <button onclick="manualSaveGame()" title="Simpan Manual" class="btn-game flex items-center gap-1 bg-emerald-800/90 hover:bg-emerald-700 border border-emerald-500/60 px-2 py-1.5 rounded-lg text-[11px] font-bold text-white shadow">
+                <svg class="w-4 h-4 text-emerald-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                <span class="hidden lg:inline">Simpan</span>
+            </button>
+            <button onclick="openFeatureModal('settings')" title="Pengaturan" class="btn-game flex items-center gap-1 bg-red-800/90 hover:bg-red-700 border border-red-500/60 px-2 py-1.5 rounded-lg text-[11px] font-bold text-white shadow">
+                <svg class="w-4 h-4 text-amber-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+        </nav>
+    </header>
+
+    <!-- TOAST NOTIFICATIONS -->
+    <div id="toast-container" class="fixed top-14 right-3 z-50 w-72 pointer-events-none flex flex-col gap-1.5"></div>
+
+    <!-- MAIN WORKSPACE -->
+    <main id="workspace" class="flex-1 flex overflow-hidden relative bg-monument"></main>
+
+    <!-- UNIVERSAL MODAL -->
+    <div id="modal-overlay" class="fixed inset-0 bg-slate-950/80 backdrop-blur-xs z-40 hidden items-center justify-center p-3">
+        <div id="modal-box" class="bg-slate-900 border border-slate-700 text-slate-100 w-full max-w-2xl max-h-[88dvh] rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-panel"></div>
+    </div>
+</div>
+
+<script>
+    /**
+     * PWA & MANIFEST SETUP (100% OFFLINE CAPABLE)
+     */
+    (function initPWA() {
+        try {
+            const manifest = {
+                name: "SIMULASI PEMILU RI: Road to Istana & Senayan",
+                short_name: "Pemilu RI",
+                start_url: ".",
+                display: "standalone",
+                orientation: "landscape",
+                background_color: "#090D16",
+                theme_color: "#7F1D1D",
+                description: "Game offline PWA simulasi politik dan pemilu Indonesia.",
+                icons: [{ src: "https://placehold.co/192x192/991B1B/FBBF24?text=RI", sizes: "192x192", type: "image/png" }]
+            };
+            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+            const link = document.createElement('link');
+            link.rel = 'manifest';
+            link.href = URL.createObjectURL(blob);
+            document.head.appendChild(link);
+        } catch (e) {
+            console.warn("Manifest init skipped:", e);
+        }
+    })();
+
+    /**
+     * AUDIO ENGINE (Web Audio API Synthesizer)
+     */
+    const AudioEngine = {
+        ctx: null,
+        isPlaying: false,
+        bgmInterval: null,
+        step: 0,
+        volume: 0.35,
+        muted: false,
+
+        init() {
+            if (!this.ctx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtx) this.ctx = new AudioCtx();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+                this.ctx.resume();
+            }
+        },
+
+        setVolume(val) {
+            this.volume = Math.max(0, Math.min(1, val));
+            if (this.volume > 0 && !this.isPlaying && !this.muted) {
+                this.startBGM();
+            }
+        },
+
+        toggleMute() {
+            this.muted = !this.muted;
+            if (this.muted) this.stopBGM();
+            else if (this.volume > 0) this.startBGM();
+            return this.muted;
+        },
+
+        playTone(freq, duration = 0.25, type = 'triangle', gainFactor = 0.15) {
+            if (this.muted || this.volume <= 0) return;
+            this.init();
+            if (!this.ctx) return;
+            try {
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+                const effectiveGain = this.volume * gainFactor;
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.exponentialRampToValueAtTime(Math.max(0.001, effectiveGain), now + 0.03);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + duration + 0.02);
+            } catch (e) {
+                console.warn("Audio play error:", e);
+            }
+        },
+
+        playClick() { this.playTone(580, 0.08, 'sine', 0.18); },
+        playSuccess() {
+            this.playTone(523.25, 0.14, 'triangle', 0.22);
+            setTimeout(() => this.playTone(659.25, 0.14, 'triangle', 0.22), 90);
+            setTimeout(() => this.playTone(783.99, 0.28, 'triangle', 0.25), 180);
+        },
+        playAlert() {
+            this.playTone(311.13, 0.18, 'sawtooth', 0.18);
+            setTimeout(() => this.playTone(277.18, 0.28, 'sawtooth', 0.18), 150);
+        },
+
+        startBGM() {
+            if (this.isPlaying || this.muted || this.volume <= 0) return;
+            this.init();
+            this.isPlaying = true;
+            const notes = [261.63, 329.63, 392.00, 523.25, 493.88, 392.00, 329.63, 293.66, 349.23, 440.00, 523.25, 440.00, 392.00, 329.63, 293.66, 261.63];
+            this.bgmInterval = setInterval(() => {
+                if (this.muted || this.volume <= 0) return;
+                const freq = notes[this.step % notes.length];
+                this.playTone(freq, 0.45, 'sine', 0.07);
+                if (this.step % 4 === 0) this.playTone(freq / 2, 0.7, 'triangle', 0.06);
+                this.step++;
+            }, 520);
+        },
+
+        stopBGM() {
+            this.isPlaying = false;
+            if (this.bgmInterval) {
+                clearInterval(this.bgmInterval);
+                this.bgmInterval = null;
+            }
+        }
+    };
+
+    document.addEventListener('pointerdown', () => {
+        if (!AudioEngine.isPlaying && !AudioEngine.muted && AudioEngine.volume > 0) {
+            AudioEngine.startBGM();
+        }
+    }, { once: true });
+
+    /**
+     * PARTIES DATABASE (6 UTAMA + LAINNYA DENGAN LOGO SVG)
+     */
+    function renderPartyLogoSvg(logoType, color) {
+        if (logoType === 'cloud') {
+            return `<svg viewBox="0 0 24 24" fill="${color}" class="w-full h-full"><path d="M19.36 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.64-4.96z"/></svg>`;
+        } else if (logoType === 'bird') {
+            return `<svg viewBox="0 0 24 24" fill="${color}" class="w-full h-full"><path d="M21 3c0 7-4 10-12 11-2 0-4-.5-6-1.5 3 0 6-1.5 8-4-3 1-6 0-8-3 2 0 4-1 5-3-3-1-5-3-5-6 2 1 4 2 7 2C7 3 11 1 16 1c2 1 3 2 5 2z"/></svg>`;
+        } else if (logoType === 'bull') {
+            return `<svg viewBox="0 0 24 24" fill="${color}" class="w-full h-full"><path d="M12 2l3 4h4l-1 5-4 2v3h6v2h-6v4h-2v-4H8v-2h6v-3l-4-2-1-5h4l3-4z"/></svg>`;
+        } else if (logoType === 'star') {
+            return `<svg viewBox="0 0 24 24" fill="${color}" class="w-full h-full"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+        } else if (logoType === 'wheel') {
+            return `<svg viewBox="0 0 24 24" fill="${color}" class="w-full h-full"><circle cx="12" cy="12" r="9" fill="none" stroke="${color}" stroke-width="3"/><circle cx="12" cy="12" r="3"/></svg>`;
+        } else if (logoType === 'tree') {
+            return `<svg viewBox="0 0 24 24" fill="${color}" class="w-full h-full"><path d="M12 2L3 13h5v7h8v-7h5L12 2zm0 18v2h-2v-2h2z"/></svg>`;
+        }
+        return `<svg viewBox="0 0 24 24" fill="${color}" class="w-full h-full"><circle cx="12" cy="12" r="8"/></svg>`;
+    }
+
+    const PARTIES = [
+        { id: 'plb', num: 1, name: 'Partai Loyalis Bangsa (PLB)', short: 'PLB', seatsPct: 18.5, natElect: 19.2, color: '#10B981', logoType: 'cloud', ideology: 'Nasionalis Kerakyatan', bonus: '+15% Blusukan & Hijau' },
+        { id: 'gerkini', num: 2, name: 'Gerakan Indonesia Terkini (Gerkini)', short: 'Gerkini', seatsPct: 15.5, natElect: 15.8, color: '#0EA5E9', logoType: 'bird', ideology: 'Progresif Digital', bonus: '+15% Media & Elektabilitas' },
+        { id: 'pdp', num: 3, name: 'Partai Demokrasi Peralihan (PDP)', short: 'PDP', seatsPct: 14.0, natElect: 14.2, color: '#EF4444', logoType: 'bull', ideology: 'Kerakyatan Tradisional', bonus: '+15% Basis Massa' },
+        { id: 'mercy', num: 4, name: 'Partai Mercy', short: 'Mercy', seatsPct: 12.0, natElect: 12.4, color: '#F59E0B', logoType: 'star', ideology: 'Nasionalis Religius', bonus: '+12% Stabilitas' },
+        { id: 'pkn', num: 5, name: 'Partai Kebangkitan Nusantara (PKN)', short: 'PKN', seatsPct: 10.5, natElect: 10.6, color: '#94A3B8', logoType: 'wheel', ideology: 'Persatuan Nusantara', bonus: '+10% Koalisi' },
+        { id: 'gerkari', num: 6, name: 'Gerakan Karya Indonesia (Gerkari)', short: 'Gerkari', seatsPct: 9.5, natElect: 9.4, color: '#047857', logoType: 'tree', ideology: 'Pembangunan & Karya', bonus: '+12% Infrastruktur' },
+        { id: 'pnd', num: 7, name: 'Partai Nasional Demokratis', short: 'PND', seatsPct: 8.0, natElect: 7.8, color: '#2563EB', logoType: 'star', ideology: 'Restorasi', bonus: '+8% Pemilih' },
+        { id: 'psr', num: 8, name: 'Partai Keadilan Umat', short: 'PKU', seatsPct: 7.5, natElect: 7.0, color: '#D97706', logoType: 'cloud', ideology: 'Reformis', bonus: '+8% Integritas' }
+    ];
+
+    /**
+     * 84 DAPIL DPR RI DATABASE (ACEH - PAPUA)
+     */
+    const RAW_DAPILS_84 = [
+        ['aceh1', 'Aceh', 'Aceh I', 7, 1980000, 'Aceh Selatan, Aceh Tenggara, Aceh Barat, Aceh Besar, Pidie, Simeulue, Sabang, Banda Aceh'],
+        ['aceh2', 'Aceh', 'Aceh II', 6, 1790000, 'Aceh Timur, Aceh Tengah, Aceh Utara, Bireuen, Langsa, Lhokseumawe'],
+        ['sumut1', 'Sumatera Utara', 'Sumatera Utara I', 10, 3820000, 'Deli Serdang, Serdang Bedagai, Medan, Tebing Tinggi'],
+        ['sumut2', 'Sumatera Utara', 'Sumatera Utara II', 10, 3490000, 'Tapanuli, Nias, Labuhanbatu, Mandailing Natal, Sibolga'],
+        ['sumut3', 'Sumatera Utara', 'Sumatera Utara III', 10, 3540000, 'Asahan, Simalungun, Karo, Langkat, Pematangsiantar, Binjai'],
+        ['sumbar1', 'Sumatera Barat', 'Sumatera Barat I', 8, 2320000, 'Pesisir Selatan, Solok, Tanah Datar, Padang, Sawahlunto'],
+        ['sumbar2', 'Sumatera Barat', 'Sumatera Barat II', 6, 1760000, 'Padang Pariaman, Agam, Lima Puluh Kota, Bukittinggi'],
+        ['riau1', 'Riau', 'Riau I', 7, 2590000, 'Bengkalis, Rokan Hulu, Siak, Pekanbaru, Dumai'],
+        ['riau2', 'Riau', 'Riau II', 6, 2140000, 'Kampar, Indragiri Hulu, Indragiri Hilir, Pelalawan'],
+        ['kepri', 'Kepulauan Riau', 'Kepulauan Riau', 4, 1550000, 'Bintan, Karimun, Batam, Tanjungpinang'],
+        ['jambi', 'Jambi', 'Jambi', 8, 2670000, 'Kerinci, Merangin, Sarolangun, Batanghari, Jambi'],
+        ['sumsel1', 'Sumatera Selatan', 'Sumatera Selatan I', 8, 3120000, 'Musi Banyuasin, Banyuasin, Palembang, Lubuklinggau'],
+        ['sumsel2', 'Sumatera Selatan', 'Sumatera Selatan II', 9, 3200000, 'OKU, OKI, Muara Enim, Lahat, Prabumulih'],
+        ['babel', 'Kep. Bangka Belitung', 'Kepulauan Bangka Belitung', 3, 1060000, 'Bangka, Belitung, Pangkalpinang'],
+        ['bengkulu', 'Bengkulu', 'Bengkulu', 4, 1490000, 'Bengkulu Selatan, Rejang Lebong, Bengkulu Utara'],
+        ['lampung1', 'Lampung', 'Lampung I', 10, 3320000, 'Lampung Selatan, Lampung Barat, Bandar Lampung, Metro'],
+        ['lampung2', 'Lampung', 'Lampung II', 10, 3210000, 'Lampung Tengah, Lampung Utara, Tulang Bawang, Lampung Timur'],
+        ['dki1', 'DKI Jakarta', 'DKI Jakarta I', 6, 2380000, 'Jakarta Timur'],
+        ['dki2', 'DKI Jakarta', 'DKI Jakarta II', 7, 2650000, 'Jakarta Pusat, Jakarta Selatan, Luar Negeri'],
+        ['dki3', 'DKI Jakarta', 'DKI Jakarta III', 8, 3220000, 'Kepulauan Seribu, Jakarta Utara, Jakarta Barat'],
+        ['jabar1', 'Jawa Barat', 'Jawa Barat I', 7, 2260000, 'Bandung, Cimahi'],
+        ['jabar2', 'Jawa Barat', 'Jawa Barat II', 10, 3810000, 'Kabupaten Bandung, Bandung Barat'],
+        ['jabar3', 'Jawa Barat', 'Jawa Barat III', 9, 3190000, 'Cianjur, Bogor'],
+        ['jabar4', 'Jawa Barat', 'Jawa Barat IV', 6, 2240000, 'Sukabumi'],
+        ['jabar5', 'Jawa Barat', 'Jawa Barat V', 9, 3880000, 'Kabupaten Bogor'],
+        ['jabar6', 'Jawa Barat', 'Jawa Barat VI', 6, 3170000, 'Bekasi, Depok'],
+        ['jabar7', 'Jawa Barat', 'Jawa Barat VII', 10, 4120000, 'Kabupaten Bekasi, Karawang, Purwakarta'],
+        ['jabar8', 'Jawa Barat', 'Jawa Barat VIII', 9, 3290000, 'Cirebon, Indramayu'],
+        ['jabar9', 'Jawa Barat', 'Jawa Barat IX', 8, 3140000, 'Majalengka, Subang, Sumedang'],
+        ['jabar10', 'Jawa Barat', 'Jawa Barat X', 7, 2610000, 'Ciamis, Kuningan, Pangandaran, Banjar'],
+        ['jabar11', 'Jawa Barat', 'Jawa Barat XI', 10, 3990000, 'Garut, Tasikmalaya'],
+        ['banten1', 'Banten', 'Banten I', 6, 2060000, 'Pandeglang, Lebak'],
+        ['banten2', 'Banten', 'Banten II', 6, 2190000, 'Serang, Cilegon'],
+        ['banten3', 'Banten', 'Banten III', 10, 4590000, 'Tangerang, Tangerang Selatan'],
+        ['jateng1', 'Jawa Tengah', 'Jawa Tengah I', 8, 2890000, 'Semarang, Kendal, Salatiga'],
+        ['jateng2', 'Jawa Tengah', 'Jawa Tengah II', 7, 2510000, 'Kudus, Jepara, Demak'],
+        ['jateng3', 'Jawa Tengah', 'Jawa Tengah III', 9, 3240000, 'Grobogan, Blora, Rembang, Pati'],
+        ['jateng4', 'Jawa Tengah', 'Jawa Tengah IV', 7, 2320000, 'Sragen, Karanganyar, Wonogiri'],
+        ['jateng5', 'Jawa Tengah', 'Jawa Tengah V', 8, 2810000, 'Klaten, Sukoharjo, Boyolali, Surakarta'],
+        ['jateng6', 'Jawa Tengah', 'Jawa Tengah VI', 8, 2930000, 'Purworejo, Wonosobo, Magelang, Temanggung'],
+        ['jateng7', 'Jawa Tengah', 'Jawa Tengah VII', 7, 2490000, 'Purbalingga, Banjarnegara, Kebumen'],
+        ['jateng8', 'Jawa Tengah', 'Jawa Tengah VIII', 8, 2970000, 'Cilacap, Banyumas'],
+        ['jateng9', 'Jawa Tengah', 'Jawa Tengah IX', 8, 3060000, 'Tegal, Brebes'],
+        ['jateng10', 'Jawa Tengah', 'Jawa Tengah X', 7, 2660000, 'Pekalongan, Pemalang, Batang'],
+        ['diy', 'DI Yogyakarta', 'DI Yogyakarta', 8, 2870000, 'Sleman, Bantul, Yogyakarta, Kulon Progo, Gunungkidul'],
+        ['jatim1', 'Jawa Timur', 'Jawa Timur I', 10, 3690000, 'Surabaya, Sidoarjo'],
+        ['jatim2', 'Jawa Timur', 'Jawa Timur II', 7, 2390000, 'Probolinggo, Pasuruan'],
+        ['jatim3', 'Jawa Timur', 'Jawa Timur III', 7, 2560000, 'Banyuwangi, Bondowoso, Situbondo'],
+        ['jatim4', 'Jawa Timur', 'Jawa Timur IV', 8, 2790000, 'Lumajang, Jember'],
+        ['jatim5', 'Jawa Timur', 'Jawa Timur V', 8, 2940000, 'Malang, Batu'],
+        ['jatim6', 'Jawa Timur', 'Jawa Timur VI', 9, 3180000, 'Kediri, Blitar, Tulungagung'],
+        ['jatim7', 'Jawa Timur', 'Jawa Timur VII', 8, 2760000, 'Pacitan, Ponorogo, Trenggalek, Magetan, Ngawi'],
+        ['jatim8', 'Jawa Timur', 'Jawa Timur VIII', 10, 3540000, 'Mojokerto, Jombang, Nganjuk, Madiun'],
+        ['jatim9', 'Jawa Timur', 'Jawa Timur IX', 6, 2140000, 'Bojonegoro, Tuban'],
+        ['jatim10', 'Jawa Timur', 'Jawa Timur X', 6, 2110000, 'Lamongan, Gresik'],
+        ['jatim11', 'Jawa Timur', 'Jawa Timur XI', 8, 3290000, 'Madura (Bangkalan, Sampang, Pamekasan, Sumenep)'],
+        ['bali', 'Bali', 'Bali', 9, 3260000, 'Denpasar, Badung, Gianyar, Tabanan, Buleleng'],
+        ['ntb1', 'Nusa Tenggara Barat', 'Nusa Tenggara Barat I', 3, 1140000, 'Sumbawa, Bima, Dompu'],
+        ['ntb2', 'Nusa Tenggara Barat', 'Nusa Tenggara Barat II', 8, 2770000, 'Lombok, Mataram'],
+        ['ntt1', 'Nusa Tenggara Timur', 'Nusa Tenggara Timur I', 6, 1890000, 'Flores, Alor, Lembata, Manggarai'],
+        ['ntt2', 'Nusa Tenggara Timur', 'Nusa Tenggara Timur II', 7, 2110000, 'Kupang, Sumba, Timor'],
+        ['kalbar1', 'Kalimantan Barat', 'Kalimantan Barat I', 8, 2680000, 'Pontianak, Singkawang, Sambas, Kubu Raya'],
+        ['kalbar2', 'Kalimantan Barat', 'Kalimantan Barat II', 4, 1270000, 'Sanggau, Sintang, Kapuas Hulu'],
+        ['kalteng', 'Kalimantan Tengah', 'Kalimantan Tengah', 6, 1930000, 'Palangka Raya, Kotawaringin, Kapuas, Barito'],
+        ['kalsel1', 'Kalimantan Selatan', 'Kalimantan Selatan I', 6, 1620000, 'Banjar, Barito Kuala, Tapin, Hulu Sungai'],
+        ['kalsel2', 'Kalimantan Selatan', 'Kalimantan Selatan II', 5, 1400000, 'Banjarmasin, Banjarbaru, Tanah Laut, Kotabaru'],
+        ['kaltim', 'Kalimantan Timur', 'Kalimantan Timur', 8, 2770000, 'Samarinda, Balikpapan, Bontang, Kutai'],
+        ['kaltara', 'Kalimantan Utara', 'Kalimantan Utara', 3, 504000, 'Tarakan, Bulungan, Nunukan'],
+        ['sulut', 'Sulawesi Utara', 'Sulawesi Utara', 6, 1960000, 'Manado, Bitung, Tomohon, Minahasa'],
+        ['gorontalo', 'Gorontalo', 'Gorontalo', 3, 881000, 'Gorontalo, Boalemo'],
+        ['sulteng', 'Sulawesi Tengah', 'Sulawesi Tengah', 7, 2230000, 'Palu, Poso, Banggai, Toli-Toli'],
+        ['sulbar', 'Sulawesi Barat', 'Sulawesi Barat', 4, 985000, 'Mamuju, Polewali Mandar'],
+        ['sulsel1', 'Sulawesi Selatan', 'Sulawesi Selatan I', 8, 2280000, 'Makassar, Gowa, Takalar, Jeneponto'],
+        ['sulsel2', 'Sulawesi Selatan', 'Sulawesi Selatan II', 9, 2360000, 'Bone, Maros, Parepare, Soppeng'],
+        ['sulsel3', 'Sulawesi Selatan', 'Sulawesi Selatan III', 7, 2030000, 'Luwu, Toraja, Palopo'],
+        ['sultra', 'Sulawesi Tenggara', 'Sulawesi Tenggara', 6, 1860000, 'Kendari, Bau-Bau, Kolaka'],
+        ['maluku', 'Maluku', 'Maluku', 4, 1340000, 'Ambon, Tual, Seram, Buru'],
+        ['malut', 'Maluku Utara', 'Maluku Utara', 3, 953000, 'Ternate, Tidore, Halmahera'],
+        ['papua', 'Papua', 'Papua', 3, 727000, 'Jayapura, Biak, Merauke'],
+        ['papsel', 'Papua Selatan', 'Papua Selatan', 3, 367000, 'Merauke, Asmat'],
+        ['papteng', 'Papua Tengah', 'Papua Tengah', 3, 1120000, 'Nabire, Mimika, Paniai'],
+        ['pappeg', 'Papua Pegunungan', 'Papua Pegunungan', 3, 1300000, 'Jayawijaya, Yahukimo'],
+        ['pabar', 'Papua Barat', 'Papua Barat', 3, 385000, 'Manokwari, Fakfak'],
+        ['pabardaya', 'Papua Barat Daya', 'Papua Barat Daya', 3, 440000, 'Sorong, Raja Ampat']
+    ];
+
+    const DAPILS = RAW_DAPILS_84.map(d => ({
+        id: d[0], province: d[1], name: d[2], seats: d[3], voters: d[4], desc: d[5]
+    }));
+
+    const PROVINCES_LIST = [...new Set(DAPILS.map(d => d.province))];
+
+    const CAWAPRES_CANDIDATES = [
+        { id: 'teknokrat', name: 'Prof. Dr. Hendra Wijaya, M.Sc.', role: 'Teknokrat & Ekonom', origin: 'Jawa Tengah', hairColor: '#CBD5E1', suitColor: '#1E3A8A', glasses: true, peci: false },
+        { id: 'agamis', name: 'K.H. Ahmad Mansyur, Lc.', role: 'Tokoh Agamis & Kultural', origin: 'Jawa Timur', hairColor: '#334155', suitColor: '#065F46', glasses: false, peci: true },
+        { id: 'kepala_daerah', name: 'Rina Kusumawardhani, S.IP.', role: 'Mantan Gubernur Populis', origin: 'Jawa Barat', hairColor: '#1E293B', suitColor: '#991B1B', glasses: false, peci: false },
+        { id: 'purnawirawan', name: 'Jenderal (Purn.) Gatot Subroto', role: 'Tokoh Militer & Pertahanan', origin: 'Sumatera Utara', hairColor: '#94A3B8', suitColor: '#334155', glasses: false, peci: true }
+    ];
+
+    const DEBATE_QUESTIONS = [
+        {
+            topic: 'Isu Ekonomi & Inflasi Pangan',
+            q: 'Bagaimana strategi konkret Anda mengatasi kenaikan harga pangan pokok dan inflasi di tahun pertama?',
+            choices: [
+                { label: 'Subsidi langsung tepat sasaran & penguatan logistik pangan nasional', eff: '+4.5% Elektabilitas, +5 Integritas' },
+                { label: 'Buka keran impor seluas-luasnya agar harga instan turun', eff: '-3.0% Elektabilitas, -8 Integritas' },
+                { label: 'Serahkan sepenuhnya pada mekanisme pasar bebas', eff: '-5.0% Elektabilitas, -2 Integritas' }
+            ]
+        },
+        {
+            topic: 'Pemberantasan Korupsi & Hukum',
+            q: 'Bagaimana komitmen Anda terhadap penegakan hukum dan revisi aturan pemberantasan korupsi?',
+            choices: [
+                { label: 'Perkuat independensi lembaga antirasuah & digitalisasi anggaran', eff: '+5.0% Elektabilitas, +8 Integritas' },
+                { label: 'Kompromi politik demi stabilitas koalisi parlemen', eff: '-4.0% Elektabilitas, -12 Integritas' },
+                { label: 'Amnesti kasus lama untuk fokus pembangunan ekonomi', eff: '-7.0% Elektabilitas, -15 Integritas' }
+            ]
+        }
+    ];
+
+    const CAMPAIGN_ACTIONS = [
+        { id: 'blusukan', title: 'Blusukan Pasar & Warga', desc: 'Menyapa langsung warga di titik dapil target.', energy: 15, costType: 'pribadi', cost: 15000000000, tag: '15 Tenaga • +Suara & Popularitas' },
+        { id: 'debat', title: 'Debat Publik & Media Sosial', desc: 'Gelar panggung debat dan kampanye digital.', energy: 20, costType: 'partai', cost: 25000000000, tag: '20 Tenaga • ++Elektabilitas' },
+        { id: 'rapat_akbar', title: 'Kampanye Akbar Stadion', desc: 'Pengerahan massa besar-besaran.', energy: 30, costType: 'kampanye', cost: 40000000000, tag: '30 Tenaga • +++Popularitas' },
+        { id: 'lobi_donatur', title: 'Lobi Donatur & Pengusaha', desc: 'Mencari tambahan dana kampanye.', energy: 10, costType: 'pribadi', cost: 0, tag: '10 Tenaga • +Rp 100 Miliar Dana Kampanye' }
+    ];
+
+    /**
+     * GAME STATE (STORAGE & LOCALSTORAGE)
+     */
+    const STORAGE_KEY = 'SIMULASI_PEMILU_RI_STATE_V10';
+    let gameState = {
+        phase: 1,
+        careerMode: 'dpr',
+        candidateName: 'Budi Santoso, S.H.',
+        cawapresCustomName: '',
+        candidatePhotoDataUrl: null,
+        cawapresPhotoDataUrl: null,
+        candidateNumber: 1,
+        avatarHair: '#1E293B',
+        avatarSuit: '#0F172A',
+        avatarPeci: true,
+        selectedPartyIds: ['plb'],
+        selectedDapilId: 'dki1',
+        activeCampaignDapilId: 'dki1',
+        selectedCawapresId: 'teknokrat',
+        campaignDaysTotal: 75,
+        campaignDay: 1,
+        campaignHour: 9,
+        energy: 100,
+        maxEnergy: 100,
+        // Keuangan masing-masing minimal 600 Miliar (dalam Rupiah)
+        budgetPribadi: 850000000000, // 850 Miliar
+        budgetPartai: 750000000000,  // 750 Miliar
+        budgetKampanye: 650000000000,// 650 Miliar
+        electability: 8.5,
+        popularity: 24,
+        integrity: 85,
+        rivalsIntel: {
+            rival1: { name: 'Partai Garuda Merah (PGM)', scandal: 'Belum diinvestigasi', support: 28 },
+            rival2: { name: 'Partai Demokrasi Peralihan (PDP)', scandal: 'Belum diinvestigasi', support: 25 }
+        },
+        dapilSupport: {},
+        debateScore: 0,
+        disqualified: false,
+        disqualifyReason: '',
+        results: null,
+        logs: ['Selamat datang di Simulasi Pemilu RI! Pilih jalur karier dan atur strategi.'],
+        settings: { fontScale: 1, bgmVolume: 0.35, muted: false },
+        lastSavedAt: null
+    };
+
+    let uiFilterProvince = 'ALL';
+    let uiSearchDapil = '';
+
+    function initAllDapilSupport() {
+        const isPres = gameState.careerMode === 'president';
+        const map = {};
+        DAPILS.forEach((d, idx) => {
+            const seed = ((idx * 17 + 7) % 15) - 7;
+            if (isPres) {
+                const pBase = clamp(24 + seed + (d.id === gameState.selectedDapilId ? 4 : 0), 12, 46);
+                const r1Base = clamp(36 - Math.round(seed * 0.6), 22, 52);
+                const r2Base = clamp(100 - pBase - r1Base, 12, 42);
+                map[d.id] = { player: pBase, rival1: r1Base, rival2: r2Base };
+            } else {
+                const pBase = clamp((d.id === gameState.selectedDapilId ? 11.5 : 8.5) + (seed * 0.4), 3, 24);
+                const r1Base = clamp(18.5 - (seed * 0.3), 10, 28);
+                const r2Base = clamp(15.0 + (seed * 0.2), 9, 25);
+                map[d.id] = { player: Number(pBase.toFixed(1)), rival1: Number(r1Base.toFixed(1)), rival2: Number(r2Base.toFixed(1)) };
+            }
+        });
+        gameState.dapilSupport = map;
+    }
+
+    function ensureDapilSupportInitialized() {
+        if (!gameState.dapilSupport || Object.keys(gameState.dapilSupport).length < DAPILS.length) {
+            initAllDapilSupport();
+        }
+    }
+
+    function clamp(val, min, max) { return Math.max(min, Math.min(max, val)); }
+    
+    function formatRupiah(num) {
+        if (num >= 1000000000000) return `Rp ${(num / 1000000000000).toFixed(1)} Triliun`;
+        if (num >= 1000000000) return `Rp ${(num / 1000000000).toFixed(0)} Miliar`;
+        return `Rp ${num.toLocaleString('id-ID')}`;
+    }
+
+    function applyFontScale(scale) {
+        gameState.settings.fontScale = scale;
+        document.documentElement.style.setProperty('--font-scale', scale);
+    }
+
+    function loadSavedGame() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                gameState = { ...gameState, ...parsed, settings: { ...gameState.settings, ...(parsed.settings || {}) } };
+                ensureDapilSupportInitialized();
+                applyFontScale(gameState.settings.fontScale);
+                AudioEngine.volume = gameState.settings.bgmVolume;
+                AudioEngine.muted = gameState.settings.muted;
+                return true;
+            }
+        } catch (e) {
+            console.warn("Load error:", e);
+        }
+        ensureDapilSupportInitialized();
+        return false;
+    }
+
+    function saveGameToStorage(isManual = false) {
+        try {
+            const now = new Date();
+            gameState.lastSavedAt = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(gameState));
+            if (isManual) {
+                AudioEngine.playSuccess();
+                showToast(`Progres berhasil disimpan pada pukul ${gameState.lastSavedAt}`, 'success');
+            }
+        } catch (e) {
+            if (isManual) showToast('Gagal menyimpan (ukuran data terlalu besar).', 'danger');
+        }
+    }
+
+    function manualSaveGame() { saveGameToStorage(true); }
+
+    function resetEntireGame() {
+        AudioEngine.playAlert();
+        localStorage.removeItem(STORAGE_KEY);
+        const font = gameState.settings.fontScale;
+        gameState = {
+            phase: 1, careerMode: 'dpr', candidateName: 'Budi Santoso, S.H.', cawapresCustomName: '',
+            candidatePhotoDataUrl: null, cawapresPhotoDataUrl: null, candidateNumber: 1,
+            avatarHair: '#1E293B', avatarSuit: '#0F172A', avatarPeci: true,
+            selectedPartyIds: ['plb'], selectedDapilId: 'dki1', activeCampaignDapilId: 'dki1',
+            selectedCawapresId: 'teknokrat', campaignDaysTotal: 75, campaignDay: 1, campaignHour: 9,
+            energy: 100, maxEnergy: 100, budgetPribadi: 850000000000, budgetPartai: 750000000000,
+            budgetKampanye: 650000000000, electability: 8.5, popularity: 24, integrity: 85,
+            rivalsIntel: { rival1: { name: 'PGM', scandal: 'Belum diinvestigasi', support: 28 }, rival2: { name: 'PDP', scandal: 'Belum diinvestigasi', support: 25 } },
+            dapilSupport: {}, debateScore: 0, disqualified: false, disqualifyReason: '', results: null,
+            logs: ['Game direset ke awal.'], settings: { fontScale: font, bgmVolume: 0.35, muted: false }, lastSavedAt: null
+        };
+        initAllDapilSupport();
+        closeModal();
+        showToast('Game direset.', 'info');
+        render();
+    }
+
+    function showToast(msg, type = 'info') {
+        const c = document.getElementById('toast-container');
+        if (!c) return;
+        const el = document.createElement('div');
+        const bg = type === 'success' ? 'bg-emerald-950 border-emerald-500 text-emerald-200' : type === 'danger' ? 'bg-red-950 border-red-500 text-red-200' : 'bg-slate-900 border-amber-500 text-amber-200';
+        el.className = `p-2.5 rounded-xl border ${bg} text-xs font-bold shadow-lg pointer-events-auto transition animate-panel`;
+        el.textContent = msg;
+        c.appendChild(el);
+        setTimeout(() => { el.remove(); }, 3200);
+    }
+
+    function renderCandidateSVG({ hairColor = '#1E293B', suitColor = '#0F172A', peci = true, glasses = false, badgeNum = 1, customPhoto = null }) {
+        if (customPhoto) {
+            return `
+                <div class="relative w-full h-full rounded-xl overflow-hidden border border-amber-400/60 bg-slate-900 shadow-inner">
+                    <img src="${customPhoto}" alt="Foto" class="w-full h-full object-cover">
+                    <div class="absolute top-1 right-1 w-5 h-5 rounded-full bg-amber-400 border border-red-900 flex items-center justify-center font-display font-bold text-[10px] text-red-950">
+                        ${badgeNum}
+                    </div>
+                </div>
+            `;
+        }
+        return `
+            <svg viewBox="0 0 120 120" class="w-full h-full rounded-xl bg-gradient-to-b from-red-800 to-slate-900 border border-amber-400/40 shadow-inner">
+                <circle cx="60" cy="55" r="44" fill="rgba(255,255,255,0.06)"/>
+                <path d="M22 120 C22 92, 40 84, 60 84 C80 84, 98 92, 98 120 Z" fill="${suitColor}"/>
+                <polygon points="52,84 68,84 60,108" fill="#F8FAFC"/>
+                <polygon points="57,86 63,86 62,106 60,110 58,106" fill="#DC2626"/>
+                <rect x="53" y="70" width="14" height="16" rx="4" fill="#F1C27D"/>
+                <ellipse cx="60" cy="54" rx="19" ry="22" fill="#F5CBA7"/>
+                <circle cx="41" cy="55" r="4" fill="#E0AC69"/>
+                <circle cx="79" cy="55" r="4" fill="#E0AC69"/>
+                <circle cx="53" cy="52" r="2.2" fill="#1E293B"/>
+                <circle cx="67" cy="52" r="2.2" fill="#1E293B"/>
+                ${glasses ? `<rect x="46" y="47" width="12" height="9" rx="2" fill="none" stroke="#0F172A" stroke-width="1.6"/><rect x="62" y="47" width="12" height="9" rx="2" fill="none" stroke="#0F172A" stroke-width="1.6"/><line x1="58" y1="51" x2="62" y2="51" stroke="#0F172A" stroke-width="1.6"/>` : ''}
+                <path d="M54 63 Q60 68 66 63" fill="none" stroke="#7C2D12" stroke-width="2" stroke-linecap="round"/>
+                ${peci ? `<path d="M40 43 C40 27, 80 27, 80 43 Z" fill="#090D16"/><rect x="40" y="39" width="40" height="5" rx="1" fill="#1E293B"/>` : `<path d="M41 47 C39 28, 81 28, 79 47 Z" fill="${hairColor}"/>`}
+                <circle cx="98" cy="22" r="13" fill="#FBBF24" stroke="#7F1D1D" stroke-width="2"/>
+                <text x="98" y="26" text-anchor="middle" font-size="13" font-weight="800" fill="#7F1D1D">${badgeNum}</text>
+            </svg>
+        `;
+    }
+
+    function getTotalBudget() {
+        return gameState.budgetPribadi + gameState.budgetPartai + gameState.budgetKampanye;
+    }
+
+    function getCoalitionSeatsPct() {
+        return gameState.selectedPartyIds.reduce((sum, id) => {
+            const p = PARTIES.find(x => x.id === id);
+            return sum + (p ? p.seatsPct : 0);
+        }, 0);
+    }
+
+    function getSelectedCawapres() {
+        return CAWAPRES_CANDIDATES.find(c => c.id === gameState.selectedCawapresId) || CAWAPRES_CANDIDATES[0];
+    }
+
+    function getSelectedDapil() {
+        return DAPILS.find(d => d.id === gameState.selectedDapilId) || DAPILS[0];
+    }
+
+    function getDapilForecast(dapilId) {
+        ensureDapilSupportInitialized();
+        const sup = gameState.dapilSupport[dapilId] || { player: 12, rival1: 20, rival2: 18 };
+        const isPres = gameState.careerMode === 'president';
+        if (isPres) {
+            const total = sup.player + sup.rival1 + sup.rival2;
+            const pPct = Number(((sup.player / total) * 100).toFixed(1));
+            const r1Pct = Number(((sup.rival1 / total) * 100).toFixed(1));
+            const r2Pct = Number((100 - pPct - r1Pct).toFixed(1));
+            let status = { label: 'Zona Pertarungan', cls: 'bg-amber-500/20 text-amber-300 border-amber-500/40' };
+            if (pPct >= 44) status = { label: 'Basis Unggul', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' };
+            else if (pPct < 30) status = { label: 'Kandang Lawan', cls: 'bg-red-500/20 text-red-300 border-red-500/40' };
+            return { player: pPct, rival1: r1Pct, rival2: r2Pct, others: 0, status };
+        } else {
+            const pPct = Number(clamp(sup.player, 1, 55).toFixed(1));
+            const r1Pct = Number(clamp(sup.rival1, 3, 45).toFixed(1));
+            const r2Pct = Number(clamp(sup.rival2, 3, 40).toFixed(1));
+            let status = { label: 'Persaingan Ketat', cls: 'bg-amber-500/20 text-amber-300 border-amber-500/40' };
+            if (pPct >= 14.5) status = { label: 'Peluang Kursi', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' };
+            else if (pPct < 8.5) status = { label: 'Tertinggal', cls: 'bg-red-500/20 text-red-300 border-red-500/40' };
+            return { player: pPct, rival1: r1Pct, rival2: r2Pct, others: 0, status };
+        }
+    }
+
+    function recalculateNationalElectabilityFromDapils() {
+        ensureDapilSupportInitialized();
+        const isPres = gameState.careerMode === 'president';
+        if (isPres) {
+            let weighted = 0, totalV = 0;
+            DAPILS.forEach(d => {
+                const fc = getDapilForecast(d.id);
+                weighted += fc.player * d.voters;
+                totalV += d.voters;
+            });
+            gameState.electability = clamp(weighted / totalV, 5, 78);
+        } else {
+            const fc = getDapilForecast(gameState.selectedDapilId);
+            gameState.electability = clamp(fc.player, 1, 65);
+        }
+    }
+
+    function handlePhotoUpload(inputEl, target) {
+        const file = inputEl.files && inputEl.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            const img = new Image();
+            img.onload = function () {
+                const canvas = document.createElement('canvas');
+                const size = 200;
+                canvas.width = size; canvas.height = size;
+                const ctx = canvas.getContext('2d');
+                const minSide = Math.min(img.width, img.height);
+                ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, size, size);
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+                if (target === 'cawapres') gameState.cawapresPhotoDataUrl = dataUrl;
+                else gameState.candidatePhotoDataUrl = dataUrl;
+                AudioEngine.playSuccess();
+                saveGameToStorage(false);
+                showToast('Foto berhasil diperbarui!', 'success');
+                render();
+                if (!document.getElementById('modal-overlay').classList.contains('hidden')) openFeatureModal('profile');
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function updateCandidateNameLive(val, target = 'main') {
+        if (target === 'cawapres') gameState.cawapresCustomName = val;
+        else gameState.candidateName = val;
+        saveGameToStorage(false);
+    }
+
+    function updateTopHUD() {
+        const daysLeft = Math.max(0, gameState.campaignDaysTotal - gameState.campaignDay + 1);
+        const phases = {
+            1: 'Fase 1: Pencalonan & Koalisi',
+            2: 'Fase 2: Verifikasi KPU',
+            3: `Fase 3: Kampanye Hari ${gameState.campaignDay}/${gameState.campaignDaysTotal} (${String(gameState.campaignHour).padStart(2, '0')}:00 WIB)`,
+            4: 'Fase 4: Real Count KPU',
+            5: 'Fase 5: Penetapan & Pelantikan'
+        };
+        document.getElementById('hud-phase-label').textContent = phases[gameState.phase] || '';
+        document.getElementById('hud-mode-badge').textContent = gameState.careerMode === 'president' ? 'PILPRES RI' : 'DPR RI';
+        const cdBadge = document.getElementById('hud-countdown-badge');
+        if (cdBadge) cdBadge.textContent = gameState.phase === 3 ? `H-${daysLeft}` : `FASE ${gameState.phase}/5`;
+
+        document.getElementById('hud-budget').textContent = formatRupiah(getTotalBudget());
+        document.getElementById('hud-energy').textContent = `${gameState.energy}/${gameState.maxEnergy}`;
+        document.getElementById('hud-electability').textContent = gameState.electability.toFixed(1) + '%';
+        document.getElementById('hud-integrity').textContent = Math.round(gameState.integrity) + '%';
+    }
+
+    function checkNightOrExhaustedRest() {
+        if (gameState.energy <= 0 || gameState.campaignHour >= 21) {
+            openRestModal();
+        }
+    }
+
+    function openRestModal() {
+        const overlay = document.getElementById('modal-overlay');
+        const box = document.getElementById('modal-box');
+        box.innerHTML = `
+            <div class="px-4 py-3 bg-slate-950 border-b border-slate-800 flex justify-between items-center">
+                <h3 class="font-display font-bold text-xs text-amber-400">Waktu Istirahat Malam</h3>
+            </div>
+            <div class="p-5 space-y-3 text-xs text-center">
+                <p class="text-slate-300">Waktu telah menunjukkan pukul <strong>${String(gameState.campaignHour).padStart(2, '0')}:00 WIB</strong> atau energi Anda habis. Kandidat wajib istirahat untuk memulihkan tenaga menjelang hari esok.</p>
+                <button onclick="executeRest()" class="btn-game px-5 py-2.5 bg-emerald-600 text-white font-bold rounded-xl shadow">Tidur & Lanjut ke Hari Berikutnya →</button>
+            </div>
+        `;
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+    }
+
+    function executeRest() {
+        AudioEngine.playSuccess();
+        gameState.energy = gameState.maxEnergy;
+        gameState.campaignDay += 1;
+        gameState.campaignHour = 8;
+        closeModal();
+        if (gameState.campaignDay > gameState.campaignDaysTotal) {
+            computeElectionResults();
+            gameState.phase = 4;
+            showToast('Masa Kampanye Selesai! Menuju Real Count.', 'info');
+        } else {
+            showToast('Energi pulih 100%. Memasuki hari baru.', 'success');
+        }
+        render();
+    }
+
+    function render() {
+        updateTopHUD();
+        const ws = document.getElementById('workspace');
+
+        if (gameState.phase === 1) renderPhase1(ws);
+        else if (gameState.phase === 2) renderPhase2(ws);
+        else if (gameState.phase === 3) renderPhase3(ws);
+        else if (gameState.phase === 4) renderPhase4(ws);
+        else if (gameState.phase === 5) renderPhase5(ws);
+
+        saveGameToStorage(false);
+    }
+
+    /**
+     * RENDER FASE 1: PENCALONAN & 84 DAPIL
+     */
+    function renderPhase1(ws) {
+        const isPres = gameState.careerMode === 'president';
+        const coalitionPct = getCoalitionSeatsPct();
+        const cawapres = getSelectedCawapres();
+        const filteredDapils = DAPILS.filter(d => {
+            const mProv = uiFilterProvince === 'ALL' || d.province === uiFilterProvince;
+            const q = uiSearchDapil.trim().toLowerCase();
+            const mQ = !q || d.name.toLowerCase().includes(q) || d.desc.toLowerCase().includes(q) || d.province.toLowerCase().includes(q);
+            return mProv && mQ;
+        });
+
+        ws.innerHTML = `
+            <div class="w-full h-full grid grid-cols-12 gap-3 p-3 overflow-hidden animate-panel">
+                <div class="col-span-5 bg-slate-900/90 border border-slate-700/80 rounded-2xl p-3 flex flex-col justify-between overflow-y-auto">
+                    <div class="space-y-2">
+                        <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">1. Jalur Kontestasi</div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="setCareerMode('dpr')" class="btn-game p-2 rounded-xl border-2 text-left ${!isPres ? 'border-amber-400 bg-red-950/60 text-white' : 'border-slate-700 bg-slate-800 text-slate-300'}">
+                                <div class="font-display font-bold text-xs">Caleg DPR RI</div>
+                                <div class="text-[10px] text-slate-400">84 Dapil • Sainte-Lague</div>
+                            </button>
+                            <button onclick="setCareerMode('president')" class="btn-game p-2 rounded-xl border-2 text-left ${isPres ? 'border-amber-400 bg-red-950/60 text-white' : 'border-slate-700 bg-slate-800 text-slate-300'}">
+                                <div class="font-display font-bold text-xs">Presiden / Wapres</div>
+                                <div class="text-[10px] text-slate-400">Koalisi 20% Kursi</div>
+                            </button>
+                        </div>
+
+                        <div class="bg-slate-950/85 border border-slate-800 rounded-xl p-2.5 space-y-2">
+                            <div class="flex items-center gap-2">
+                                <div class="w-16 h-16 shrink-0">
+                                    ${renderCandidateSVG({ hairColor: gameState.avatarHair, suitColor: gameState.avatarSuit, peci: gameState.avatarPeci, badgeNum: gameState.candidateNumber, customPhoto: gameState.candidatePhotoDataUrl })}
+                                </div>
+                                <div class="min-w-0 flex-1 space-y-1">
+                                    <label class="text-[9px] text-amber-400 font-bold uppercase block">Nama Calon</label>
+                                    <input type="text" value="${gameState.candidateName}" oninput="updateCandidateNameLive(this.value, 'main')" class="w-full px-2 py-1 rounded bg-slate-900 border border-slate-700 text-white text-[11px] font-bold">
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5 pt-1 border-t border-slate-800">
+                                <label class="btn-game cursor-pointer text-[10px] px-2 py-1 rounded bg-amber-500/20 text-amber-200 font-bold border border-amber-400/50">
+                                    📷 Ubah Foto <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(this, 'main')">
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="goToPhase2()" class="btn-game w-full py-2.5 mt-2 bg-gradient-to-r from-red-700 to-amber-600 text-white font-display font-extrabold text-xs rounded-xl shadow-lg">
+                        Lanjut Pendaftaran KPU →
+                    </button>
+                </div>
+
+                <div class="col-span-7 bg-slate-900/90 border border-slate-700/80 rounded-2xl p-3 flex flex-col gap-2 overflow-y-auto">
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-[10px] font-extrabold uppercase text-amber-400">2. Pilih Partai (6 Utama + Lainnya)</span>
+                            ${isPres ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded ${coalitionPct >= 20 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'}">Koalisi: ${coalitionPct.toFixed(1)}%</span>` : ''}
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 max-h-44 overflow-y-auto pr-1">
+                            ${PARTIES.map(p => {
+                                const active = gameState.selectedPartyIds.includes(p.id);
+                                return `
+                                    <button onclick="togglePartySelection('${p.id}')" class="btn-game p-1.5 rounded-xl border text-left flex items-center gap-1.5 ${active ? 'border-amber-400 bg-slate-800 text-white' : 'border-slate-700 bg-slate-950/60 text-slate-400'}">
+                                        <div class="w-6 h-6 shrink-0 p-0.5">${renderPartyLogoSvg(p.logoType, p.color)}</div>
+                                        <div class="min-w-0 flex-1">
+                                            <div class="font-bold text-[10px] truncate">${p.short}</div>
+                                            <div class="text-[9px] text-amber-300">${p.seatsPct}% Kursi</div>
+                                        </div>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    ${isPres ? `
+                        <div class="flex-1 flex flex-col min-h-0">
+                            <span class="text-[10px] font-extrabold uppercase text-amber-400 mb-1">3. Pilih Calon Wakil Presiden (Cawapres)</span>
+                            <div class="grid grid-cols-2 gap-1.5 overflow-y-auto pr-0.5">
+                                ${CAWAPRES_CANDIDATES.map(c => {
+                                    const selected = gameState.selectedCawapresId === c.id;
+                                    return `
+                                        <button onclick="selectCawapres('${c.id}')" class="btn-game p-2 rounded-xl border text-left ${selected ? 'border-emerald-400 bg-emerald-950/40 text-white' : 'border-slate-700 bg-slate-950/60 text-slate-300'}">
+                                            <div class="font-display font-bold text-[11px] truncate">${c.name}</div>
+                                            <div class="text-[9px] text-amber-300">${c.role}</div>
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    ` : `
+                        <div class="flex-1 flex flex-col min-h-0">
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="text-[10px] font-extrabold uppercase text-amber-400">3. Pilih Dapil DPR RI (84 Dapil)</span>
+                                <span class="text-[9px] text-slate-400">${filteredDapils.length} Dapil</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-1.5 mb-1.5">
+                                <select onchange="uiFilterProvince=this.value; render();" class="px-2 py-1 rounded bg-slate-950 border border-slate-700 text-[10px] text-white">
+                                    <option value="ALL">Semua Provinsi (38)</option>
+                                    ${PROVINCES_LIST.map(p => `<option value="${p}" ${uiFilterProvince === p ? 'selected' : ''}>${p}</option>`).join('')}
+                                </select>
+                                <input type="text" value="${uiSearchDapil}" oninput="uiSearchDapil=this.value; render();" placeholder="Cari dapil..." class="px-2 py-1 rounded bg-slate-950 border border-slate-700 text-[10px] text-white">
+                            </div>
+                            <div class="grid grid-cols-2 gap-1.5 overflow-y-auto pr-0.5 flex-1">
+                                ${filteredDapils.map(d => {
+                                    const selected = gameState.selectedDapilId === d.id;
+                                    const fc = getDapilForecast(d.id);
+                                    return `
+                                        <button onclick="selectDapil('${d.id}')" class="btn-game p-2 rounded-xl border text-left flex flex-col justify-between ${selected ? 'border-emerald-400 bg-emerald-950/35 text-white' : 'border-slate-700 bg-slate-950/65 text-slate-300'}">
+                                            <div>
+                                                <div class="flex justify-between text-[11px] font-bold"><span class="truncate">${d.name}</span><span class="text-amber-300">${d.seats} K</span></div>
+                                                <p class="text-[9px] text-slate-400 truncate">${d.desc}</p>
+                                            </div>
+                                            <div class="mt-1 w-full h-1.5 bg-slate-800 rounded-full overflow-hidden flex">
+                                                <div class="bg-emerald-400 h-full" style="width:${fc.player}%"></div>
+                                                <div class="bg-red-500 h-full" style="width:${fc.rival1}%"></div>
+                                            </div>
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `}
+                </div>
+            </div>
+        `;
+    }
+
+    function setCareerMode(mode) { AudioEngine.playClick(); gameState.careerMode = mode; initAllDapilSupport(); render(); }
+    function togglePartySelection(id) {
+        AudioEngine.playClick();
+        if (gameState.careerMode === 'dpr') gameState.selectedPartyIds = [id];
+        else {
+            const idx = gameState.selectedPartyIds.indexOf(id);
+            if (idx > -1 && gameState.selectedPartyIds.length > 1) gameState.selectedPartyIds.splice(idx, 1);
+            else if (idx === -1) gameState.selectedPartyIds.push(id);
+        }
+        render();
+    }
+    function selectCawapres(id) { AudioEngine.playClick(); gameState.selectedCawapresId = id; render(); }
+    function selectDapil(id) { AudioEngine.playClick(); gameState.selectedDapilId = id; gameState.activeCampaignDapilId = id; render(); }
+    function goToPhase2() {
+        if (gameState.careerMode === 'president' && getCoalitionSeatsPct() < 20) {
+            AudioEngine.playAlert();
+            showToast('Ambang batas koalisi Presiden minimal 20%!', 'danger');
+            return;
+        }
+        AudioEngine.playSuccess();
+        gameState.phase = 2;
+        render();
+    }
+
+    /**
+     * RENDER FASE 2: VERIFIKASI KPU
+     */
+    function renderPhase2(ws) {
+        ws.innerHTML = `
+            <div class="w-full h-full grid grid-cols-12 gap-3 p-3 overflow-hidden animate-panel">
+                <div class="col-span-6 bg-slate-900/90 border border-slate-700 rounded-2xl p-4 flex flex-col justify-between">
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center"><span class="text-[10px] font-bold text-amber-400 uppercase">Pendaftaran Resmi KPU RI</span><button onclick="gameState.phase=1; render();" class="text-[10px] text-slate-400 underline">← Kembali</button></div>
+                        <div>
+                            <label class="text-[11px] font-bold text-slate-300 block mb-1">Nama Lengkap</label>
+                            <input id="reg-name" type="text" value="${gameState.candidateName}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-600 text-white text-xs font-semibold">
+                        </div>
+                        <div>
+                            <label class="text-[11px] font-bold text-slate-300 block mb-1">Nomor Urut Surat Suara</label>
+                            <div class="grid grid-cols-4 gap-2">
+                                ${[1, 2, 3, 4].map(n => `<button onclick="gameState.candidateNumber=${n}; render();" class="btn-game py-2 rounded-xl border text-xs font-bold ${gameState.candidateNumber === n ? 'bg-red-700 border-amber-400 text-white' : 'bg-slate-950 border-slate-700 text-slate-400'}">No. ${n}</button>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="submitKPU()" class="btn-game w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-display font-extrabold text-xs rounded-xl shadow">
+                        Sahkan Verifikasi & Mulai Kampanye →
+                    </button>
+                </div>
+                <div class="col-span-6 bg-slate-900/90 border border-slate-700 rounded-2xl p-4 flex flex-col justify-between">
+                    <div class="space-y-2">
+                        <span class="text-[10px] font-bold text-emerald-400 uppercase">Status Kelengkapan Dana & Administrasi</span>
+                        <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex justify-between text-xs"><span class="text-slate-300">Dana Pribadi</span><span class="text-amber-300 font-bold">${formatRupiah(gameState.budgetPribadi)}</span></div>
+                        <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex justify-between text-xs"><span class="text-slate-300">Dana Partai</span><span class="text-amber-300 font-bold">${formatRupiah(gameState.budgetPartai)}</span></div>
+                        <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex justify-between text-xs"><span class="text-slate-300">Dana Kampanye</span><span class="text-amber-300 font-bold">${formatRupiah(gameState.budgetKampanye)}</span></div>
+                    </div>
+                    <div class="text-[10px] text-slate-400 bg-slate-950 p-2.5 rounded-xl">Masa kampanye 75 hari dengan pembatasan energi & jam operasional harian.</div>
+                </div>
+            </div>
+        `;
+    }
+
+    function submitKPU() {
+        const inp = document.getElementById('reg-name');
+        if (inp && inp.value.trim()) gameState.candidateName = inp.value.trim();
+        gameState.campaignDay = 1;
+        gameState.campaignHour = 9;
+        gameState.energy = 100;
+        initAllDapilSupport();
+        recalculateNationalElectabilityFromDapils();
+        gameState.logs = [`Hari 1 (09:00 WIB): Kampanye nasional resmi dimulai.`];
+        AudioEngine.playSuccess();
+        gameState.phase = 3;
+        render();
+    }
+
+    /**
+     * RENDER FASE 3: KAMPANYE REAL-TIME & DEBAT
+     */
+    function renderPhase3(ws) {
+        const isPres = gameState.careerMode === 'president';
+        const cawapres = getSelectedCawapres();
+        const targetId = isPres ? gameState.activeCampaignDapilId : gameState.selectedDapilId;
+        const targetDapil = DAPILS.find(d => d.id === targetId) || getSelectedDapil();
+        const fc = getDapilForecast(targetDapil.id);
+        const daysLeft = Math.max(0, gameState.campaignDaysTotal - gameState.campaignDay + 1);
+
+        ws.innerHTML = `
+            <div class="w-full h-full grid grid-cols-12 gap-3 p-3 overflow-hidden animate-panel">
+                <div class="col-span-4 bg-slate-900/90 border border-slate-700 rounded-2xl p-3 flex flex-col justify-between overflow-hidden">
+                    <div>
+                        <div class="flex items-center gap-2.5 border-b border-slate-800 pb-2">
+                            <div class="w-12 h-12 shrink-0 cursor-pointer" onclick="openFeatureModal('profile')">
+                                ${renderCandidateSVG({ hairColor: gameState.avatarHair, suitColor: gameState.avatarSuit, peci: gameState.avatarPeci, badgeNum: gameState.candidateNumber, customPhoto: gameState.candidatePhotoDataUrl })}
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-red-700 text-white">No. ${gameState.candidateNumber}</span>
+                                <div class="font-display font-bold text-xs text-white truncate mt-0.5">${gameState.candidateName}</div>
+                                <div class="text-[10px] text-slate-400 truncate">${isPres ? `& ${cawapres.name}` : targetDapil.name}</div>
+                            </div>
+                        </div>
+
+                        <div class="mt-2 bg-slate-950 border border-slate-800 rounded-xl p-2 space-y-1.5">
+                            <div class="flex justify-between text-[10px] font-bold text-amber-300">
+                                <span>Hari ke-${gameState.campaignDay}/${gameState.campaignDaysTotal} (H-${daysLeft})</span>
+                                <span>🕒 ${String(gameState.campaignHour).padStart(2, '0')}:00 WIB</span>
+                            </div>
+                            <div class="flex justify-between text-[10px] font-bold text-emerald-400">
+                                <span>⚡ Tenaga: ${gameState.energy}/${gameState.maxEnergy}</span>
+                                <button onclick="openRestModal()" class="text-xs underline text-amber-400">Istirahat</button>
+                            </div>
+                            ${isPres && gameState.campaignDay % 15 === 0 ? `
+                                <button onclick="openDebateModal()" class="btn-game w-full py-1.5 bg-amber-500 text-slate-950 font-bold text-[10px] rounded-lg">🎤 Sesi Debat Capres Tersedia!</button>
+                            ` : ''}
+                        </div>
+                    </div>
+
+                    <div class="flex-1 mt-2 flex flex-col min-h-0">
+                        <div class="flex justify-between mb-1"><span class="text-[10px] font-bold text-slate-400">Log Aktivitas</span></div>
+                        <div class="flex-1 overflow-y-auto space-y-1 pr-1">
+                            ${gameState.logs.slice().reverse().map(l => `<div class="text-[10px] text-slate-300 bg-slate-950 border border-slate-800 p-1.5 rounded-lg">${l}</div>`).join('')}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-span-8 bg-slate-900/90 border border-slate-700 rounded-2xl p-3 flex flex-col gap-2 overflow-y-auto">
+                    <div class="bg-slate-950 border border-slate-700 rounded-xl p-2.5">
+                        <div class="flex justify-between items-center gap-2 mb-1.5">
+                            <div class="flex items-center gap-2">
+                                <span class="text-[10px] font-bold uppercase text-amber-400">Wilayah Kampanye:</span>
+                                ${isPres ? `
+                                    <select onchange="gameState.activeCampaignDapilId=this.value; render();" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-600 text-[11px] font-bold text-white">
+                                        ${DAPILS.map(d => `<option value="${d.id}" ${d.id === targetDapil.id ? 'selected' : ''}>${d.name} (${d.province})</option>`).join('')}
+                                    </select>
+                                ` : `
+                                    <span class="font-bold text-xs text-white">${targetDapil.name}</span>
+                                `}
+                            </div>
+                            <span class="text-[9px] font-bold px-2 py-0.5 rounded border ${fc.status.cls}">${fc.status.label}</span>
+                        </div>
+                        <div class="grid grid-cols-3 text-[10px] font-bold mb-1">
+                            <span class="text-emerald-400">Kita: ${fc.player}%</span>
+                            <span class="text-center text-red-400">Rival 1: ${fc.rival1}%</span>
+                            <span class="text-right text-sky-400">Rival 2: ${fc.rival2}%</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden flex">
+                            <div class="bg-emerald-400 h-full" style="width:${fc.player}%"></div>
+                            <div class="bg-red-500 h-full" style="width:${fc.rival1}%"></div>
+                            <div class="bg-sky-500 h-full" style="width:${fc.rival2}%"></div>
+                        </div>
+                    </div>
+
+                    <span class="text-[10px] font-bold uppercase text-amber-400">Aksi Kampanye (Potong Tenaga & Keuangan)</span>
+                    <div class="grid grid-cols-1 gap-1.5 flex-1">
+                        ${CAMPAIGN_ACTIONS.map(act => {
+                            const canAfford = gameState.energy >= act.energy;
+                            return `
+                                <button onclick="performAction('${act.id}')" ${!canAfford ? 'disabled' : ''} class="btn-game p-2.5 rounded-xl border text-left flex justify-between items-center gap-2 ${!canAfford ? 'opacity-40 bg-slate-950 border-slate-800' : 'bg-slate-950/80 border-slate-700 hover:border-amber-400'}">
+                                    <div>
+                                        <div class="font-bold text-xs text-white">${act.title} <span class="text-[9px] text-amber-300 font-normal">(${act.tag})</span></div>
+                                        <p class="text-[10px] text-slate-400">${act.desc}</p>
+                                    </div>
+                                    <span class="px-2 py-1 rounded bg-amber-400 text-slate-950 font-bold text-[10px]">${act.energy} Tenaga</span>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function performAction(id) {
+        const act = CAMPAIGN_ACTIONS.find(a => a.id === id);
+        const isPres = gameState.careerMode === 'president';
+        const targetId = isPres ? gameState.activeCampaignDapilId : gameState.selectedDapilId;
+        const dapil = DAPILS.find(d => d.id === targetId) || getSelectedDapil();
+        if (!act || gameState.energy < act.energy) return;
+
+        ensureDapilSupportInitialized();
+        gameState.energy -= act.energy;
+        gameState.campaignHour += 3;
+
+        const sup = gameState.dapilSupport[dapil.id];
+        let summary = `Hari ${gameState.campaignDay}: `;
+
+        if (id === 'blusukan') {
+            const gain = 2.5 + Math.random();
+            sup.player = clamp(sup.player + gain, 1, 78);
+            gameState.popularity = clamp(gameState.popularity + 4, 0, 100);
+            summary += `Blusukan di ${dapil.name} menaikkan dukungan +${gain.toFixed(1)}%.`;
+        } else if (id === 'debat') {
+            const gain = 3.2 + Math.random();
+            sup.player = clamp(sup.player + gain, 1, 78);
+            gameState.popularity = clamp(gameState.popularity + 6, 0, 100);
+            summary += `Kampanye digital mendongkrak elektabilitas +${gain.toFixed(1)}%.`;
+        } else if (id === 'rapat_akbar') {
+            const gain = 4.0 + Math.random();
+            sup.player = clamp(sup.player + gain, 1, 78);
+            gameState.popularity = clamp(gameState.popularity + 10, 0, 100);
+            summary += `Kampanye akbar di ${dapil.name} sukses menarik massa.`;
+        } else if (id === 'lobi_donatur') {
+            const added = 100000000000; // 100 Miliar
+            gameState.budgetKampanye += added;
+            summary += `Galang dana donatur menghasilkan tambahan ${formatRupiah(added)}.`;
+        }
+
+        recalculateNationalElectabilityFromDapils();
+        gameState.logs.push(summary);
+        checkNightOrExhaustedRest();
+        render();
+    }
+
+    function openDebateModal() {
+        const q = DEBATE_QUESTIONS[Math.floor(Math.random() * DEBATE_QUESTIONS.length)];
+        const overlay = document.getElementById('modal-overlay');
+        const box = document.getElementById('modal-box');
+        box.innerHTML = `
+            <div class="px-4 py-3 bg-slate-950 border-b border-slate-800 flex justify-between items-center">
+                <h3 class="font-display font-bold text-xs text-amber-400">Debat Capres/Cawapres: ${q.topic}</h3>
+            </div>
+            <div class="p-4 space-y-3 text-xs">
+                <p class="text-slate-200 font-bold">${q.q}</p>
+                <div class="space-y-2">
+                    ${q.choices.map((ch, idx) => `
+                        <button onclick="resolveDebateChoice(${idx})" class="btn-game w-full p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-left">
+                            <div class="font-bold text-white">${ch.label}</div>
+                            <div class="text-[10px] text-amber-300 mt-1">${ch.eff}</div>
+                        </button>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+    }
+
+    function resolveDebateChoice(idx) {
+        AudioEngine.playSuccess();
+        if (idx === 0) {
+            gameState.electability = clamp(gameState.electability + 4.5, 0, 95);
+            gameState.integrity = clamp(gameState.integrity + 5, 0, 100);
+            showToast('Jawaban brilian! Elektabilitas meroket.', 'success');
+        } else {
+            gameState.electability = clamp(gameState.electability - 4, 0, 95);
+            gameState.integrity = clamp(gameState.integrity - 10, 0, 100);
+            showToast('Jawaban menuai kritik publik.', 'danger');
+        }
+        closeModal();
+        render();
+    }
+
+    /**
+     * RENDER FASE 4: REAL COUNT KPU
+     */
+    function computeElectionResults() {
+        const isPres = gameState.careerMode === 'president';
+        recalculateNationalElectabilityFromDapils();
+        if (isPres) {
+            const playerPct = Number(clamp(gameState.electability, 20, 68).toFixed(2));
+            const rival1Pct = Number(clamp((100 - playerPct) * 0.6, 18, 48).toFixed(2));
+            const rival2Pct = Number(clamp(100 - playerPct - rival1Pct, 8, 35).toFixed(2));
+            gameState.results = { isPres: true, playerPct, rival1Pct, rival2Pct, wonDirect: playerPct > 50.0 };
+        } else {
+            const dapil = getSelectedDapil();
+            const fc = getDapilForecast(dapil.id);
+            const valid = Math.round(dapil.voters * 0.8);
+            const myVotes = Math.round(valid * (fc.player / 100));
+            const mainPartyId = gameState.selectedPartyIds[0];
+            let standings = PARTIES.map((p) => {
+                const votes = p.id === mainPartyId ? myVotes + Math.round(valid * 0.08) : Math.round(valid * (0.1 + Math.random() * 0.1));
+                return { ...p, votes, seats: 0 };
+            });
+            for (let s = 0; s < dapil.seats; s++) {
+                let best = null, maxQ = -1;
+                standings.forEach(st => {
+                    const q = st.votes / (2 * st.seats + 1);
+                    if (q > maxQ) { maxQ = q; best = st; }
+                });
+                if (best) best.seats++;
+            }
+            const myPartyObj = standings.find(x => x.id === mainPartyId);
+            const wonSeat = myPartyObj.seats > 0;
+            gameState.results = { isPres: false, myVotes, standings: standings.sort((a,b)=>b.votes-a.votes), wonSeat };
+        }
+    }
+
+    function renderPhase4(ws) {
+        const res = gameState.results;
+        ws.innerHTML = `
+            <div class="w-full h-full grid grid-cols-12 gap-3 p-3 overflow-hidden animate-panel">
+                <div class="col-span-8 bg-slate-900/90 border border-slate-700 rounded-2xl p-4 flex flex-col justify-between overflow-y-auto">
+                    <div>
+                        <span class="text-[10px] font-bold text-amber-400 uppercase">Sirekap KPU • Hasil Real Count</span>
+                        ${res.isPres ? `
+                            <div class="space-y-2 mt-2">
+                                <div class="p-3 rounded-xl bg-slate-950 border border-amber-400">
+                                    <div class="flex justify-between text-xs font-bold text-white mb-1"><span>Paslon Anda</span><span class="text-amber-300">${res.playerPct}%</span></div>
+                                    <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-red-600" style="width:${res.playerPct}%"></div></div>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                                    <div class="flex justify-between text-xs text-slate-300 mb-1"><span>Kompetitor Utama (PGM)</span><span>${res.rival1Pct}%</span></div>
+                                    <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-sky-500" style="width:${res.rival1Pct}%"></div></div>
+                                </div>
+                            </div>
+                        ` : `
+                            <div class="space-y-2 mt-2">
+                                <div class="text-xs text-slate-300">Suara Anda: <strong class="text-emerald-400">${res.myVotes.toLocaleString('id-ID')}</strong></div>
+                                ${res.standings.map(st => `<div class="p-2 rounded-xl bg-slate-950 border border-slate-800 flex justify-between text-xs"><span class="font-bold text-white">${st.name}</span><span class="font-bold text-amber-300">${st.seats} Kursi</span></div>`).join('')}
+                            </div>
+                        `}
+                    </div>
+                    <button onclick="gameState.phase=5; render();" class="btn-game w-full py-3 bg-amber-500 text-slate-950 font-display font-extrabold text-xs rounded-xl">Lanjut ke Penetapan Pemenang →</button>
+                </div>
+                <div class="col-span-4 bg-slate-900/90 border border-slate-700 rounded-2xl p-4 flex flex-col justify-between">
+                    <div>
+                        <span class="text-[10px] font-bold text-emerald-400 uppercase">Pengawasan Pemilu</span>
+                        <h3 class="font-display font-bold text-sm text-white mt-1">Pleno Terbuka KPU</h3>
+                        <p class="text-xs text-slate-300 mt-2">Seluruh rekapitulasi manual berjenjang dari TPS hingga pusat telah selesai tanpa sengketa berarti.</p>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    /**
+     * RENDER FASE 5: PENETAPAN & PELANTIKAN
+     */
+    function renderPhase5(ws) {
+        const res = gameState.results;
+        const isWinner = res && (res.isPres ? res.playerPct >= 45 || res.wonDirect : res.wonSeat);
+        ws.innerHTML = `
+            <div class="w-full h-full flex items-center justify-center p-4 animate-panel">
+                <div class="bg-slate-900 border-2 ${isWinner ? 'border-amber-400' : 'border-slate-700'} rounded-2xl p-6 max-w-xl w-full shadow-2xl text-center space-y-3">
+                    <span class="kpu-stamp px-3 py-1 rounded text-xs font-bold bg-red-950 border border-red-500 text-red-400">
+                        ${isWinner ? 'MENANG & DILANTIK' : 'BELUM BERUNTUNG'}
+                    </span>
+                    <h2 class="font-display font-bold text-base text-white">${gameState.candidateName}</h2>
+                    <p class="text-xs text-slate-300">
+                        ${isWinner ? 'KPU & MPR menetapkan Anda sebagai pemenang resmi pemilu. Selamat memimpin!' : 'Perolehan suara belum mencukupi untuk mengamankan kursi.'}
+                    </p>
+                    <button onclick="resetEntireGame()" class="btn-game px-6 py-2.5 bg-red-700 text-white font-bold text-xs rounded-xl">Mainkan Simulasi Baru</button>
+                </div>
+            </div>
+        `;
+    }
+
+    /**
+     * MODALS: PROFILE, MAP, FINANCE, INTEL, SURVEY, SETTINGS
+     */
+    function openFeatureModal(type) {
+        AudioEngine.playClick();
+        const overlay = document.getElementById('modal-overlay');
+        const box = document.getElementById('modal-box');
+        let title = '', html = '';
+
+        if (type === 'profile') {
+            title = 'Profil & Edit Calon';
+            html = `
+                <div class="space-y-3 text-xs">
+                    <div class="flex items-center gap-4 bg-slate-950 p-3 rounded-xl border border-slate-800">
+                        <div class="w-16 h-16 shrink-0">${renderCandidateSVG({ hairColor: gameState.avatarHair, suitColor: gameState.avatarSuit, peci: gameState.avatarPeci, badgeNum: gameState.candidateNumber, customPhoto: gameState.candidatePhotoDataUrl })}</div>
+                        <div class="flex-1">
+                            <label class="text-[10px] font-bold text-amber-400 block">Nama Calon</label>
+                            <input type="text" value="${gameState.candidateName}" oninput="updateCandidateNameLive(this.value, 'main'); updateTopHUD();" class="w-full mt-1 px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-white font-bold text-xs">
+                        </div>
+                    </div>
+                    <label class="btn-game cursor-pointer inline-block px-3 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold text-[11px]">
+                        📷 Unggah Foto Baru <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(this, 'main')">
+                    </label>
+                </div>
+            `;
+        } else if (type === 'map') {
+            title = 'Radar 84 Dapil Se-Indonesia (Aceh - Papua)';
+            const filtered = DAPILS.filter(d => uiFilterProvince === 'ALL' || d.province === uiFilterProvince);
+            html = `
+                <div class="space-y-2 text-xs">
+                    <select onchange="uiFilterProvince=this.value; openFeatureModal('map');" class="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-white">
+                        <option value="ALL">Semua Provinsi (38)</option>
+                        ${PROVINCES_LIST.map(p => `<option value="${p}" ${uiFilterProvince === p ? 'selected' : ''}>${p}</option>`).join('')}
+                    </select>
+                    <div class="max-h-60 overflow-y-auto space-y-1.5 pr-1">
+                        ${filtered.map(d => {
+                            const fc = getDapilForecast(d.id);
+                            return `
+                                <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex justify-between items-center">
+                                    <div><span class="font-bold text-white">${d.name}</span><div class="text-[10px] text-slate-400">${d.seats} Kursi • ${d.province}</div></div>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${fc.status.cls}">Kita: ${fc.player}%</span>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        } else if (type === 'finance') {
+            title = 'Keuangan Kampanye (Masing-masing 600 Miliar+)';
+            html = `
+                <div class="space-y-2.5 text-xs">
+                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex justify-between items-center">
+                        <div><div class="font-bold text-white">Dana Pribadi</div><div class="text-[10px] text-slate-400">Modal awal pribadi</div></div>
+                        <span class="font-bold text-amber-300 text-sm">${formatRupiah(gameState.budgetPribadi)}</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex justify-between items-center">
+                        <div><div class="font-bold text-white">Dana Partai</div><div class="text-[10px] text-slate-400">Dukungan kas partai</div></div>
+                        <span class="font-bold text-amber-300 text-sm">${formatRupiah(gameState.budgetPartai)}</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex justify-between items-center">
+                        <div><div class="font-bold text-white">Dana Kampanye (Donatur)</div><div class="text-[10px] text-slate-400">Sumbangan publik & lobi</div></div>
+                        <span class="font-bold text-amber-300 text-sm">${formatRupiah(gameState.budgetKampanye)}</span>
+                    </div>
+                </div>
+            `;
+        } else if (type === 'intel') {
+            title = 'Rekam Jejak & Investigasi Lawan';
+            html = `
+                <div class="space-y-3 text-xs">
+                    <p class="text-slate-300">Gunakan fitur ini untuk mencari tahu rekam jejak atau skandal lawan politik guna menjatuhkan elektabilitas mereka.</p>
+                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+                        <div class="font-bold text-white">Kompetitor 1: ${gameState.rivalsIntel.rival1.name}</div>
+                        <div class="text-[10px] text-amber-300">Skandal: ${gameState.rivalsIntel.rival1.scandal}</div>
+                        <button onclick="investigateRival('rival1')" class="btn-game px-3 py-1.5 mt-1 bg-red-900 text-white font-bold rounded-lg text-[10px]">🔍 Investigasi Skandal Lawan 1</button>
+                    </div>
+                </div>
+            `;
+        } else if (type === 'news') {
+            title = 'Survei Nasional Unggulan';
+            const partyBoard = PARTIES.map(p => ({ ...p, pct: Number((p.natElect + (gameState.selectedPartyIds.includes(p.id) ? 3 : 0)).toFixed(1)) })).sort((a,b)=>b.pct-a.pct);
+            html = `
+                <div class="space-y-2 text-xs max-h-60 overflow-y-auto pr-1">
+                    ${partyBoard.map((p, idx) => `
+                        <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex justify-between items-center">
+                            <div class="flex items-center gap-2">
+                                <div class="w-5 h-5">${renderPartyLogoSvg(p.logoType, p.color)}</div>
+                                <span class="font-bold text-white">#${idx+1} ${p.name}</span>
+                            </div>
+                            <span class="font-bold text-emerald-400">${p.pct}%</span>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        } else if (type === 'settings') {
+            title = 'Pengaturan Game';
+            const vol = Math.round(gameState.settings.bgmVolume * 100);
+            html = `
+                <div class="space-y-3 text-xs">
+                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                        <div class="flex justify-between"><span class="font-bold text-white">Volume Musik Latar (BGM)</span><span class="text-amber-300">${vol}%</span></div>
+                        <input type="range" min="0" max="100" value="${vol}" oninput="AudioEngine.setVolume(this.value/100); gameState.settings.bgmVolume=this.value/100;" class="w-full accent-amber-400">
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="manualSaveGame(); openFeatureModal('settings');" class="btn-game px-3 py-2 bg-emerald-600 text-white font-bold rounded-xl">Simpan Progres</button>
+                        <button onclick="resetEntireGame()" class="btn-game px-3 py-2 bg-red-900 text-white font-bold rounded-xl">Reset Game</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        box.innerHTML = `
+            <div class="px-4 py-3 bg-slate-950 border-b border-slate-800 flex justify-between items-center">
+                <h3 class="font-display font-bold text-xs text-amber-400">${title}</h3>
+                <button onclick="closeModal()" class="w-6 h-6 rounded bg-slate-800 text-slate-300">✕</button>
+            </div>
+            <div class="p-4 overflow-y-auto">${html}</div>
+        `;
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+    }
+
+    function investigateRival(key) {
+        AudioEngine.playSuccess();
+        gameState.rivalsIntel[key].scandal = 'Terindikasi kasus penundaan proyek infrastruktur daerah.';
+        showToast('Berhasil menguak rekam jejak investigasi lawan!', 'success');
+        openFeatureModal('intel');
+    }
+
+    function closeModal() {
+        AudioEngine.playClick();
+        document.getElementById('modal-overlay').classList.add('hidden');
+        document.getElementById('modal-overlay').classList.remove('flex');
+    }
+
+    window.onload = function () {
+        loadSavedGame();
+        render();
+    };
+</script>
+</body>
+</html>

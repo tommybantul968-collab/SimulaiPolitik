@@ -1,0 +1,22 @@
+{
+  "name": "SIMULASI PEMILU RI: Road to Istana & Senayan",
+  "short_name": "Pemilu RI",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#090D16",
+  "theme_color": "#7F1D1D",
+  "description": "Game simulasi politik dan pemilu Indonesia berbasis PWA offline.",
+  "icons": [
+    {
+      "src": "https://placehold.co/192x192/991B1B/FBBF24?text=RI",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://placehold.co/512x512/991B1B/FBBF24?text=RI",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
