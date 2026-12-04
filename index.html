@@ -352,6 +352,25 @@
     ];
 
     /**
+     * STRUKTUR RELAWAN TIM PEMENANG PER DAPIL (7 DIVISI INTI + ANGGOTA RELAWAN)
+     */
+    const VOLUNTEER_ROLES_CATALOG = [
+        { id: 'analisis_data', title: 'Analisis Data', icon: '📊', cost: 4000000000, boostPct: 1.6, desc: 'Memetakan demografi pemilih TPS & akurasi tabulasi suara dapil.' },
+        { id: 'pengamat_politik', title: 'Pengamat Politik', icon: '🧭', cost: 4500000000, boostPct: 1.7, desc: 'Membaca pergerakan kompetitor & isu strategis lokal di dapil.' },
+        { id: 'ekonom', title: 'Ekonom', icon: '💹', cost: 4500000000, boostPct: 1.5, desc: 'Menyusun solusi ekonomi kerakyatan, UMKM & harga pangan daerah.' },
+        { id: 'sekretaris', title: 'Sekretaris', icon: '🗂️', cost: 3000000000, boostPct: 1.2, desc: 'Mengatur administrasi saksi TPS, jadwal kampanye & korespondensi.' },
+        { id: 'bendahara', title: 'Bendahara', icon: '🧾', cost: 3000000000, boostPct: 1.2, desc: 'Mengelola efisiensi logistik dapil & pelaporan dana relawan.' },
+        { id: 'juru_bicara', title: 'Juru Bicara', icon: '🎙️', cost: 4000000000, boostPct: 1.8, desc: 'Menyampaikan narasi kampanye & merespons isu media lokal.' },
+        { id: 'relawan_muda', title: 'Relawan Muda', icon: '🔥', cost: 3500000000, boostPct: 1.9, desc: 'Menggerakkan pemilih pemula, komunitas kreatif & kampanye digital.' }
+    ];
+
+    const VOLUNTEER_CANDIDATE_NAMES = [
+        'Rizky Pratama, S.Stat.', 'Dr. Nadya Larasati', 'Bagus Setiawan, M.E.', 'Siti Nurhaliza, S.Sos.',
+        'Fajar Nugroho, S.E.', 'Alya Putri, S.I.Kom.', 'Dimas Saputra', 'Hendra Wijaya, M.Si.',
+        'Intan Permata, S.H.', 'Galih Ramadhan, M.Pol.', 'Dewi Kartika, S.Ak.', 'Reza Fahlevi'
+    ];
+
+    /**
      * 84 DAPIL DPR RI DATABASE (ACEH - PAPUA)
      */
     const RAW_DAPILS_84 = [
@@ -962,6 +981,8 @@
             rival2: { name: 'Poros Demokrasi Peralihan (PDP)', scandal: 'Belum diinvestigasi', exposed: false, support: 29 }
         },
         dapilSupport: {},
+        dapilVolunteers: {},
+        volunteerReports: [],
         debateScore: 0,
         mkLawsuit: {
             filed: false,
@@ -1042,6 +1063,41 @@
         }
     }
 
+    function getDapilVolunteerTeam(dapilId) {
+        if (!gameState.dapilVolunteers) gameState.dapilVolunteers = {};
+        if (!gameState.dapilVolunteers[dapilId]) {
+            const dapilIdx = DAPILS.findIndex(d => d.id === dapilId);
+            const coordName = VOLUNTEER_CANDIDATE_NAMES[(Math.max(0, dapilIdx) * 3) % VOLUNTEER_CANDIDATE_NAMES.length];
+            gameState.dapilVolunteers[dapilId] = {
+                coordinator: coordName,
+                positions: {
+                    analisis_data: null,
+                    pengamat_politik: null,
+                    ekonom: null,
+                    sekretaris: null,
+                    bendahara: null,
+                    juru_bicara: null,
+                    relawan_muda: null
+                },
+                anggotaCount: 0,
+                lastReportDay: 0
+            };
+        }
+        return gameState.dapilVolunteers[dapilId];
+    }
+
+    function getTotalVolunteersNationwide() {
+        if (!gameState.dapilVolunteers) return { coreFilled: 0, anggotaTotal: 0, activeDapils: 0 };
+        let coreFilled = 0, anggotaTotal = 0, activeDapils = 0;
+        Object.values(gameState.dapilVolunteers).forEach(t => {
+            const filled = Object.values(t.positions || {}).filter(Boolean).length;
+            coreFilled += filled;
+            anggotaTotal += (t.anggotaCount || 0);
+            if (filled > 0 || (t.anggotaCount || 0) > 0) activeDapils++;
+        });
+        return { coreFilled, anggotaTotal, activeDapils };
+    }
+
     function clamp(val, min, max) { return Math.max(min, Math.min(max, val)); }
 
     function formatRupiah(num, compact = false) {
@@ -1065,6 +1121,8 @@
                 gameState = {
                     ...gameState,
                     ...parsed,
+                    dapilVolunteers: parsed.dapilVolunteers || {},
+                    volunteerReports: parsed.volunteerReports || [],
                     mkLawsuit: { ...gameState.mkLawsuit, ...(parsed.mkLawsuit || {}) },
                     transition: { ...gameState.transition, ...(parsed.transition || {}) },
                     government: { ...gameState.government, ...(parsed.government || {}) },
@@ -1304,6 +1362,9 @@
 
         if (gameState.phase <= 5) {
             navButtons += `
+                <button onclick="openVolunteerModal()" title="Rekrut Relawan Tim Pemenang & Laporan Koordinator Dapil" class="btn-game flex items-center gap-1 bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-500/60 px-2 py-1.5 rounded-lg text-[11px] font-bold text-emerald-200">
+                    🤝 <span class="hidden sm:inline">Relawan</span>
+                </button>
                 <button onclick="openFeatureModal('map')" title="84 Dapil (Aceh - Papua)" class="btn-game flex items-center gap-1 bg-slate-800 hover:bg-slate-700 border border-slate-600/80 px-2 py-1.5 rounded-lg text-[11px] font-semibold text-slate-100">
                     🗺️ <span class="hidden sm:inline">Dapil</span>
                 </button>
@@ -1378,13 +1439,30 @@
         gameState.energy = gameState.maxEnergy;
         gameState.campaignDay += 1;
         gameState.campaignHour = 8;
+
+        // Kontribusi harian otomatis relawan tim pemenang di setiap dapil
+        let activeDapilBoostCount = 0;
+        DAPILS.forEach(d => {
+            const team = getDapilVolunteerTeam(d.id);
+            const coreCount = Object.values(team.positions || {}).filter(Boolean).length;
+            const anggota = team.anggotaCount || 0;
+            if (coreCount > 0 || anggota > 0) {
+                const dailyGain = (coreCount * 0.14) + (Math.min(anggota, 500) * 0.002);
+                gameState.dapilSupport[d.id].player = clamp(gameState.dapilSupport[d.id].player + dailyGain, 1, 78);
+                activeDapilBoostCount++;
+            }
+        });
+        if (activeDapilBoostCount > 0) {
+            recalculateNationalElectabilityFromDapils();
+        }
+
         closeModal();
         if (gameState.campaignDay > gameState.campaignDaysTotal) {
             computeElectionResults();
             gameState.phase = 4;
             showToast('Masa Kampanye Selesai! Menuju Real Count KPU.', 'info');
         } else {
-            showToast(`Energi pulih 100%. Memasuki Hari ke-${gameState.campaignDay}.`, 'success');
+            showToast(`Energi pulih 100%. Memasuki Hari ke-${gameState.campaignDay}${activeDapilBoostCount > 0 ? ` • Relawan bergerak di ${activeDapilBoostCount} dapil` : ''}.`, 'success');
         }
         render();
     }
@@ -1706,7 +1784,7 @@
                         <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex justify-between text-xs"><span class="text-slate-300">Dana Partai</span><span class="text-amber-300 font-bold">${formatRupiah(gameState.budgetPartai)}</span></div>
                         <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex justify-between text-xs"><span class="text-slate-300">Dana Kampanye</span><span class="text-amber-300 font-bold">${formatRupiah(gameState.budgetKampanye)}</span></div>
                     </div>
-                    <div class="text-[11px] text-slate-400 bg-slate-950 p-3 rounded-xl leading-relaxed">Masa kampanye berlangsung 75 hari. Anda dapat melakukan dialog visual bersama warga serta berdebat secara langsung dalam 3 babak.</div>
+                    <div class="text-[11px] text-slate-400 bg-slate-950 p-3 rounded-xl leading-relaxed">Masa kampanye berlangsung 75 hari. Anda dapat melakukan dialog visual bersama warga, merekrut relawan tim pemenang di setiap dapil, serta berdebat secara langsung dalam 3 babak.</div>
                 </div>
             </div>
         `;
@@ -1728,7 +1806,7 @@
     }
 
     /**
-     * FASE 3: KAMPANYE, DIALOG VISUAL WARGA & PANGGUNG DEBAT NYATA (RESPONSIVE MOBILE-FIRST)
+     * FASE 3: KAMPANYE, DIALOG VISUAL WARGA, RELAWAN TIM PEMENANG & PANGGUNG DEBAT NYATA
      */
     function renderPhase3(ws) {
         const isPres = gameState.careerMode === 'president';
@@ -1737,6 +1815,8 @@
         const targetDapil = DAPILS.find(d => d.id === targetId) || getSelectedDapil();
         const fc = getDapilForecast(targetDapil.id);
         const daysLeft = Math.max(0, gameState.campaignDaysTotal - gameState.campaignDay + 1);
+        const volTeam = getDapilVolunteerTeam(targetDapil.id);
+        const coreFilledCount = Object.values(volTeam.positions || {}).filter(Boolean).length;
 
         ws.innerHTML = `
             <div class="w-full lg:h-full grid grid-cols-1 lg:grid-cols-12 gap-3 p-2.5 sm:p-3 lg:overflow-hidden animate-panel">
@@ -1766,14 +1846,19 @@
                                     <button onclick="skipToElectionDay()" class="underline text-sky-400 py-0.5">Ke Hari H</button>
                                 </div>
                             </div>
-                            <button onclick="openDebateModal()" class="btn-game w-full py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-extrabold text-[11px] rounded-xl shadow">
-                                🎤 Masuk Panggung Debat Langsung (3 Babak)
-                            </button>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button onclick="openDebateModal()" class="btn-game py-2 px-2 bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-extrabold text-[10px] rounded-xl shadow">
+                                    🎤 Debat 3 Babak
+                                </button>
+                                <button onclick="openVolunteerModal('${targetDapil.id}')" class="btn-game py-2 px-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-extrabold text-[10px] rounded-xl shadow">
+                                    🤝 Tim Relawan (${coreFilledCount}/7)
+                                </button>
+                            </div>
                         </div>
                     </div>
 
                     <div class="lg:flex-1 flex flex-col min-h-0">
-                        <div class="flex justify-between mb-1"><span class="text-[10px] font-bold text-slate-400">Catatan Kampanye & Aspirasi Warga</span></div>
+                        <div class="flex justify-between mb-1"><span class="text-[10px] font-bold text-slate-400">Catatan Kampanye & Laporan Relawan</span></div>
                         <div class="max-h-28 lg:max-h-none lg:flex-1 overflow-y-auto space-y-1 pr-1">
                             ${gameState.logs.slice().reverse().map(l => `<div class="text-[10px] text-slate-300 bg-slate-950 border border-slate-800 p-2 rounded-lg">${l}</div>`).join('')}
                         </div>
@@ -1810,6 +1895,20 @@
                             <div class="bg-red-500 h-full" style="width:${fc.rival1}%"></div>
                             <div class="bg-sky-500 h-full" style="width:${fc.rival2}%"></div>
                         </div>
+                        <!-- RINGKASAN STRUKTUR TIM RELAWAN DAPIL AKTIF -->
+                        <div class="mt-2 pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[10px]">
+                            <div class="text-slate-300">
+                                Koordinator Dapil: <strong class="text-emerald-300">${volTeam.coordinator}</strong> • Divisi Inti: <strong class="text-amber-300">${coreFilledCount}/7</strong> • Anggota Relawan: <strong class="text-sky-300">${volTeam.anggotaCount} orang</strong>
+                            </div>
+                            <div class="flex gap-1.5">
+                                <button onclick="openVolunteerModal('${targetDapil.id}')" class="btn-game px-2 py-1 rounded bg-emerald-900/70 hover:bg-emerald-800 border border-emerald-500/40 text-emerald-200 font-bold">
+                                    + Rekrut Relawan
+                                </button>
+                                <button onclick="requestCoordinatorReport('${targetDapil.id}')" class="btn-game px-2 py-1 rounded bg-sky-900/70 hover:bg-sky-800 border border-sky-500/40 text-sky-200 font-bold">
+                                    📋 Laporan Koordinator
+                                </button>
+                            </div>
+                        </div>
                     </div>
 
                     <span class="text-[10px] font-bold uppercase text-amber-400">Aksi Kampanye, Interaksi Warga & Debat</span>
@@ -1833,6 +1932,274 @@
         `;
     }
 
+    /**
+     * FITUR REKRUT RELAWAN TIM PEMENANG PER DAPIL & LAPORAN KOORDINATOR DAPIL
+     */
+    let activeVolunteerModalDapilId = null;
+
+    function openVolunteerModal(dapilId = null) {
+        AudioEngine.playClick();
+        const isPres = gameState.careerMode === 'president';
+        if (!dapilId) {
+            dapilId = isPres ? (activeVolunteerModalDapilId || gameState.activeCampaignDapilId) : gameState.selectedDapilId;
+        }
+        activeVolunteerModalDapilId = dapilId;
+        renderVolunteerModalContent();
+        const overlay = document.getElementById('modal-overlay');
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+    }
+
+    function renderVolunteerModalContent() {
+        const isPres = gameState.careerMode === 'president';
+        const dapilId = isPres ? activeVolunteerModalDapilId : gameState.selectedDapilId;
+        const dapil = DAPILS.find(d => d.id === dapilId) || getSelectedDapil();
+        const team = getDapilVolunteerTeam(dapil.id);
+        const fc = getDapilForecast(dapil.id);
+        const nationwide = getTotalVolunteersNationwide();
+        const coreFilled = Object.values(team.positions || {}).filter(Boolean).length;
+        const targetCandidateLabel = isPres
+            ? `Capres-Cawapres (${gameState.candidateName} & ${getSelectedCawapres().name})`
+            : `Calon Legislatif DPR RI (${gameState.candidateName} • ${dapil.name})`;
+
+        const box = document.getElementById('modal-box');
+        box.innerHTML = `
+            <div class="px-3.5 py-2.5 bg-gradient-to-r from-emerald-950 via-slate-900 to-slate-950 border-b border-emerald-500/40 flex justify-between items-center gap-2 shrink-0">
+                <div class="min-w-0">
+                    <span class="text-[9px] font-extrabold uppercase text-emerald-400">STRUKTUR TIM PEMENANG DAPIL</span>
+                    <h3 class="font-display font-bold text-xs text-white truncate">Rekrutmen Relawan & Laporan Koordinator Dapil</h3>
+                </div>
+                <button onclick="closeModal()" class="w-7 h-7 rounded-lg bg-slate-800 text-slate-300 shrink-0">✕</button>
+            </div>
+
+            <div class="p-3.5 space-y-3 text-xs overflow-y-auto">
+                <!-- RINGKASAN NASIONAL & PILIH DAPIL -->
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
+                    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-[10px] font-bold uppercase text-amber-400">Pilih Dapil:</span>
+                            ${isPres ? `
+                                <select onchange="activeVolunteerModalDapilId=this.value; renderVolunteerModalContent();" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold text-white">
+                                    ${DAPILS.map(d => `<option value="${d.id}" ${d.id === dapil.id ? 'selected' : ''}>${d.name} (${d.province})</option>`).join('')}
+                                </select>
+                            ` : `<strong class="text-white">${dapil.name} (${dapil.province})</strong>`}
+                        </div>
+                        <div class="text-[10px] text-slate-300">
+                            Total Nasional: <strong class="text-emerald-400">${nationwide.coreFilled}</strong> Pengurus Inti • <strong class="text-sky-400">${nationwide.anggotaTotal.toLocaleString('id-ID')}</strong> Anggota Relawan (${nationwide.activeDapils}/84 Dapil)
+                        </div>
+                    </div>
+
+                    <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
+                        <div>
+                            <div class="text-[10px] text-slate-400">Koordinator Tim Pemenang Dapil ${dapil.name}:</div>
+                            <div class="font-bold text-emerald-300 text-xs">🎖️ ${team.coordinator}</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">Jalur Pelaporan: <span class="text-amber-300 font-semibold">${targetCandidateLabel}</span></div>
+                        </div>
+                        <button onclick="requestCoordinatorReport('${dapil.id}')" class="btn-game px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[10px] shrink-0 shadow">
+                            📨 Kirim Laporan Koordinator ke Kandidat
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 7 STRUKTUR INTI RELAWAN TIM PEMENANG DAPIL -->
+                <div>
+                    <div class="flex justify-between items-center mb-1.5">
+                        <span class="text-[10px] font-extrabold uppercase text-amber-400">1. Formasi 7 Bidang Inti Tim Pemenang Dapil (${coreFilled}/7 Terisi)</span>
+                        <span class="text-[10px] text-emerald-400 font-bold">Elektabilitas Dapil: ${fc.player}%</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        ${VOLUNTEER_ROLES_CATALOG.map(role => {
+                            const assignedName = team.positions[role.id];
+                            return `
+                                <div class="p-2.5 rounded-xl bg-slate-950 border ${assignedName ? 'border-emerald-500/50' : 'border-slate-800'} flex justify-between items-center gap-2">
+                                    <div class="min-w-0">
+                                        <div class="font-bold text-xs text-white flex items-center gap-1.5">
+                                            <span>${role.icon}</span>
+                                            <span>${role.title}</span>
+                                        </div>
+                                        ${assignedName ? `
+                                            <div class="text-[10px] text-emerald-400 font-semibold mt-0.5 truncate">✓ ${assignedName}</div>
+                                        ` : `
+                                            <div class="text-[10px] text-slate-400 mt-0.5 leading-snug">${role.desc}</div>
+                                            <div class="text-[9px] text-amber-300 font-semibold mt-0.5">+${role.boostPct}% Suara Dapil • ${formatRupiah(role.cost, true)}</div>
+                                        `}
+                                    </div>
+                                    ${assignedName ? `
+                                        <span class="px-2 py-1 rounded-lg bg-emerald-950 text-emerald-300 border border-emerald-500/40 text-[10px] font-bold shrink-0">Aktif</span>
+                                    ` : `
+                                        <button onclick="recruitCoreVolunteer('${dapil.id}', '${role.id}')" class="btn-game px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[10px] shrink-0">
+                                            Rekrut
+                                        </button>
+                                    `}
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+
+                <!-- ANGGOTA RELAWAN AKAR RUMPUT DAPIL -->
+                <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row justify-between sm:items-center gap-2.5">
+                    <div>
+                        <div class="font-bold text-xs text-white">2. Anggota Relawan Lapangan & Saksi TPS (${dapil.name})</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">Sisanya adalah anggota relawan penggerak pintu ke pintu & pengawal suara TPS.</div>
+                        <div class="text-[11px] text-sky-400 font-bold mt-1">Jumlah Anggota Relawan Terdaftar: ${team.anggotaCount.toLocaleString('id-ID')} Orang</div>
+                    </div>
+                    <div class="flex gap-1.5 shrink-0">
+                        <button onclick="recruitVolunteerMembers('${dapil.id}', 50)" class="btn-game px-3 py-2 rounded-lg bg-sky-700 hover:bg-sky-600 text-white font-bold text-[10px]">
+                            +50 Anggota (Rp 2 M)
+                        </button>
+                        <button onclick="recruitVolunteerMembers('${dapil.id}', 200)" class="btn-game px-3 py-2 rounded-lg bg-indigo-700 hover:bg-indigo-600 text-white font-bold text-[10px]">
+                            +200 Anggota (Rp 7 M)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- RIWAYAT LAPORAN KOORDINATOR DAPIL -->
+                <div>
+                    <div class="text-[10px] font-bold uppercase text-amber-400 mb-1.5">3. Laporan Terbaru Koordinator Dapil kepada ${isPres ? 'Capres-Cawapres' : 'Calon Legislatif'}</div>
+                    <div class="max-h-36 overflow-y-auto space-y-1.5 pr-1">
+                        ${(!gameState.volunteerReports || gameState.volunteerReports.length === 0) ? `
+                            <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 text-[10px] text-slate-400">
+                                Belum ada laporan masuk. Klik tombol "Kirim Laporan Koordinator ke Kandidat" untuk menerima laporan lapangan per dapil.
+                            </div>
+                        ` : gameState.volunteerReports.slice().reverse().map(rep => `
+                            <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-[10px] space-y-1">
+                                <div class="flex justify-between text-emerald-400 font-bold">
+                                    <span>📍 ${rep.dapilName} • Koord: ${rep.coordinator}</span>
+                                    <span class="text-amber-300">Hari ${rep.day}</span>
+                                </div>
+                                <div class="text-slate-200 leading-relaxed">${rep.message}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function recruitCoreVolunteer(dapilId, roleId) {
+        const role = VOLUNTEER_ROLES_CATALOG.find(r => r.id === roleId);
+        const dapil = DAPILS.find(d => d.id === dapilId);
+        if (!role || !dapil) return;
+
+        const team = getDapilVolunteerTeam(dapilId);
+        if (team.positions[roleId]) return;
+
+        if (getTotalCampaignBudget() < role.cost) {
+            AudioEngine.playAlert();
+            showToast('Kas kampanye tidak mencukupi untuk merekrut divisi ini.', 'danger');
+            return;
+        }
+
+        // Potong anggaran dari dana kampanye / partai / pribadi
+        let rem = role.cost;
+        if (gameState.budgetKampanye >= rem) { gameState.budgetKampanye -= rem; rem = 0; }
+        else { rem -= gameState.budgetKampanye; gameState.budgetKampanye = 0; }
+        if (rem > 0) {
+            if (gameState.budgetPartai >= rem) { gameState.budgetPartai -= rem; rem = 0; }
+            else { rem -= gameState.budgetPartai; gameState.budgetPartai = 0; }
+        }
+        if (rem > 0) gameState.budgetPribadi = Math.max(0, gameState.budgetPribadi - rem);
+
+        gameState.campaignStats.spentTotal += role.cost;
+
+        const usedNames = Object.values(team.positions).filter(Boolean);
+        const availName = VOLUNTEER_CANDIDATE_NAMES.find(n => !usedNames.includes(n) && n !== team.coordinator) || VOLUNTEER_CANDIDATE_NAMES[0];
+        team.positions[roleId] = availName;
+
+        ensureDapilSupportInitialized();
+        gameState.dapilSupport[dapilId].player = clamp(gameState.dapilSupport[dapilId].player + role.boostPct, 1, 78);
+        recalculateNationalElectabilityFromDapils();
+
+        AudioEngine.playSuccess();
+        gameState.logs.push(`Tim Pemenang ${dapil.name}: Merekrut ${role.title} (${availName}) [+${role.boostPct}% suara dapil].`);
+        showToast(`${role.title} (${availName}) bergabung di ${dapil.name}!`, 'success');
+        render();
+        renderVolunteerModalContent();
+    }
+
+    function recruitVolunteerMembers(dapilId, count) {
+        const dapil = DAPILS.find(d => d.id === dapilId);
+        if (!dapil) return;
+        const cost = count === 50 ? 2000000000 : 7000000000;
+        const boost = count === 50 ? 0.9 : 2.8;
+
+        if (getTotalCampaignBudget() < cost) {
+            AudioEngine.playAlert();
+            showToast('Kas kampanye tidak mencukupi untuk mobilisasi anggota relawan.', 'danger');
+            return;
+        }
+
+        let rem = cost;
+        if (gameState.budgetKampanye >= rem) { gameState.budgetKampanye -= rem; rem = 0; }
+        else { rem -= gameState.budgetKampanye; gameState.budgetKampanye = 0; }
+        if (rem > 0) {
+            if (gameState.budgetPartai >= rem) { gameState.budgetPartai -= rem; rem = 0; }
+            else { rem -= gameState.budgetPartai; gameState.budgetPartai = 0; }
+        }
+        if (rem > 0) gameState.budgetPribadi = Math.max(0, gameState.budgetPribadi - rem);
+
+        gameState.campaignStats.spentTotal += cost;
+        const team = getDapilVolunteerTeam(dapilId);
+        team.anggotaCount = (team.anggotaCount || 0) + count;
+
+        ensureDapilSupportInitialized();
+        gameState.dapilSupport[dapilId].player = clamp(gameState.dapilSupport[dapilId].player + boost, 1, 78);
+        recalculateNationalElectabilityFromDapils();
+
+        AudioEngine.playSuccess();
+        gameState.logs.push(`Tim Pemenang ${dapil.name}: Menambah ${count} anggota relawan lapangan (+${boost}% suara dapil).`);
+        showToast(`+${count} Anggota Relawan aktif di ${dapil.name}!`, 'success');
+        render();
+        renderVolunteerModalContent();
+    }
+
+    function requestCoordinatorReport(dapilId) {
+        const dapil = DAPILS.find(d => d.id === dapilId) || getSelectedDapil();
+        const team = getDapilVolunteerTeam(dapil.id);
+        const fc = getDapilForecast(dapil.id);
+        const isPres = gameState.careerMode === 'president';
+        const filledRoles = VOLUNTEER_ROLES_CATALOG.filter(r => team.positions[r.id]).map(r => r.title);
+
+        const recipient = isPres
+            ? `Capres-Cawapres (${gameState.candidateName} & ${getSelectedCawapres().name})`
+            : `Calon Legislatif (${gameState.candidateName})`;
+
+        const insightData = team.positions.analisis_data
+            ? `Analisis Data memetakan basis TPS potensial di ${dapil.desc.split(',')[0]}.`
+            : `Divisi Analisis Data belum terisi sehingga pemetaan TPS masih manual.`;
+        const insightPol = team.positions.pengamat_politik
+            ? `Pengamat Politik mencatat kompetitor utama (${fc.rulingParty.short}) mulai gencar turun di pusat keramaian.`
+            : `Disarankan segera merekrut Pengamat Politik dapil.`;
+        const insightEcon = team.positions.ekonom || team.positions.juru_bicara
+            ? `Ekonom & Juru Bicara menggaungkan isu stabilitas harga pangan & lapangan kerja muda.`
+            : `Narasi ekonomi lokal & juru bicara perlu diperkuat.`;
+
+        const msg = `Kepada Yth. ${recipient}: Saat ini Tim Pemenang ${dapil.name} memiliki ${filledRoles.length}/7 pengurus inti (${filledRoles.join(', ') || 'belum terisi'}) dan ${team.anggotaCount} anggota relawan. Elektabilitas dapil tercatat ${fc.player}%. ${insightData} ${insightPol} ${insightEcon}`;
+
+        if (!gameState.volunteerReports) gameState.volunteerReports = [];
+        gameState.volunteerReports.push({
+            dapilId: dapil.id,
+            dapilName: dapil.name,
+            coordinator: team.coordinator,
+            day: gameState.campaignDay,
+            message: msg
+        });
+
+        // Koordinasi laporan meningkatkan efektivitas dukungan dapil secara bertahap
+        const coordBonus = 0.4 + (filledRoles.length * 0.15);
+        gameState.dapilSupport[dapil.id].player = clamp(gameState.dapilSupport[dapil.id].player + coordBonus, 1, 78);
+        recalculateNationalElectabilityFromDapils();
+
+        AudioEngine.playSuccess();
+        gameState.logs.push(`Laporan Koordinator ${dapil.name} (${team.coordinator}) diterima oleh ${isPres ? 'Capres-Cawapres' : 'Caleg'} (+${coordBonus.toFixed(1)}% konsolidasi).`);
+        showToast(`Laporan Koordinator ${dapil.name} berhasil dikirim!`, 'success');
+        render();
+        if (!document.getElementById('modal-overlay').classList.contains('hidden')) {
+            renderVolunteerModalContent();
+        }
+    }
+
     function skipToElectionDay() {
         AudioEngine.playSuccess();
         computeElectionResults();
@@ -1854,10 +2221,13 @@
 
         const sup = gameState.dapilSupport[dapil.id];
         const partyBonus = gameState.candidacyType === 'party' ? 1.15 : 1.0;
+        const volTeam = getDapilVolunteerTeam(dapil.id);
+        const coreFilled = Object.values(volTeam.positions || {}).filter(Boolean).length;
+        const volunteerMultiplier = 1 + (coreFilled * 0.05) + (Math.min(volTeam.anggotaCount || 0, 1000) * 0.0002);
         let summary = `Hari ${gameState.campaignDay}: `;
 
         if (id === 'blusukan') {
-            const gain = (2.6 + Math.random() * 0.8) * partyBonus;
+            const gain = (2.6 + Math.random() * 0.8) * partyBonus * volunteerMultiplier;
             sup.player = clamp(sup.player + gain, 1, 78);
             gameState.popularity = clamp(gameState.popularity + 4, 0, 100);
             gameState.budgetPribadi = Math.max(0, gameState.budgetPribadi - act.cost);
@@ -1880,13 +2250,13 @@
             openDebateModal();
             return;
         } else if (id === 'rapat_akbar') {
-            const gain = (4.2 + Math.random()) * partyBonus;
+            const gain = (4.2 + Math.random()) * partyBonus * volunteerMultiplier;
             sup.player = clamp(sup.player + gain, 1, 78);
             gameState.popularity = clamp(gameState.popularity + 10, 0, 100);
             gameState.budgetKampanye = Math.max(0, gameState.budgetKampanye - act.cost);
             gameState.campaignStats.akbarCount++;
             gameState.campaignStats.spentTotal += act.cost;
-            summary += `Kampanye akbar bersama kader partai di ${dapil.name} (+${gain.toFixed(1)}%).`;
+            summary += `Kampanye akbar bersama kader & relawan di ${dapil.name} (+${gain.toFixed(1)}%).`;
         } else if (id === 'lobi_donatur') {
             const added = 100000000000;
             gameState.budgetKampanye += added;
@@ -2163,7 +2533,11 @@
         const highestRegion = sortedRegions[0];
         const lowestRegion = sortedRegions[sortedRegions.length - 1];
 
+        const nationwideVol = getTotalVolunteersNationwide();
         const factors = [];
+        if (nationwideVol.coreFilled > 0 || nationwideVol.anggotaTotal > 0) {
+            factors.push(`Jaringan Tim Relawan Pemenang (${nationwideVol.coreFilled} pengurus divisi & ${nationwideVol.anggotaTotal.toLocaleString('id-ID')} anggota di ${nationwideVol.activeDapils} dapil) mengawal suara TPS.`);
+        }
         if (gameState.campaignStats.blusukanCount >= 2) factors.push(`Intensitas blusukan & dialog warga (${gameState.campaignStats.blusukanCount}x) memperkuat basis akar rumput.`);
         else factors.push('Minimnya kunjungan blusukan langsung membatasi kenaikan elektabilitas di daerah.');
         if (gameState.candidacyType === 'party') factors.push(`Mesin politik partai (${getPrimaryParty().name} & koalisi ${getCoalitionSeatsPct().toFixed(1)}%) menggerakkan pemilih struktural.`);
@@ -3074,19 +3448,23 @@
                         <option value="ALL">Semua Provinsi (38 Provinsi • 84 Dapil)</option>
                         ${PROVINCES_LIST.map(p => `<option value="${p}" ${uiFilterProvince === p ? 'selected' : ''}>${p}</option>`).join('')}
                     </select>
-                    <div class="max-h-64 overflow-y-auto space-y-1.5 pr-1">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[58dvh] overflow-y-auto pr-1">
                         ${filtered.map(d => {
                             const fc = getDapilForecast(d.id);
+                            const vt = getDapilVolunteerTeam(d.id);
+                            const coreCnt = Object.values(vt.positions || {}).filter(Boolean).length;
                             return `
-                                <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex justify-between items-center gap-2">
-                                    <div class="min-w-0">
-                                        <div class="font-bold text-white flex items-center gap-1.5">
-                                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${fc.rulingParty.color}"></span>
-                                            <span class="truncate">${d.name}</span> <span class="text-[10px] font-normal text-slate-400 shrink-0">(${d.seats} K)</span>
-                                        </div>
-                                        <div class="text-[10px] text-slate-400 truncate">Penguasa: ${fc.rulingParty.short} • ${d.province}</div>
+                                <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+                                    <div class="flex justify-between font-bold"><span>${d.name}</span><span class="text-emerald-400">Kita: ${fc.player}%</span></div>
+                                    <div class="flex items-center gap-1.5 text-[10px] text-slate-400">
+                                        <span class="w-2 h-2 rounded-full" style="background:${fc.rulingParty.color}"></span>
+                                        <span>Penguasa: ${fc.rulingParty.short} • ${d.seats} Kursi</span>
                                     </div>
-                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded border shrink-0 ${fc.status.cls}">${fc.player}%</span>
+                                    <div class="flex justify-between items-center text-[10px] text-amber-300 pt-0.5">
+                                        <span>Relawan: ${coreCnt}/7 Inti • ${vt.anggotaCount} Anggota</span>
+                                        <button onclick="openVolunteerModal('${d.id}')" class="underline text-emerald-400 font-bold">Kelola Tim</button>
+                                    </div>
+                                    <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden flex"><div class="bg-emerald-400 h-full" style="width:${fc.player}%"></div><div class="bg-red-500 h-full" style="width:${fc.rival1}%"></div></div>
                                 </div>
                             `;
                         }).join('')}
@@ -3094,59 +3472,52 @@
                 </div>
             `;
         } else if (type === 'finance') {
-            title = 'Rincian Keuangan Kampanye & Politik';
+            title = 'Laporan Kas Keuangan Politik';
             html = `
-                <div class="space-y-2.5 text-xs">
-                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex justify-between items-center gap-2">
-                        <div><div class="font-bold text-white">Dana Pribadi</div><div class="text-[10px] text-slate-400">Aset likuid pribadi kandidat</div></div>
-                        <span class="font-bold text-amber-300 text-xs sm:text-sm shrink-0">${formatRupiah(gameState.budgetPribadi)}</span>
-                    </div>
-                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex justify-between items-center gap-2">
-                        <div><div class="font-bold text-white">Dana Partai</div><div class="text-[10px] text-slate-400">Kontribusi kas partai pengusung</div></div>
-                        <span class="font-bold text-amber-300 text-xs sm:text-sm shrink-0">${formatRupiah(gameState.budgetPartai)}</span>
-                    </div>
-                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex justify-between items-center gap-2">
-                        <div><div class="font-bold text-white">Dana Kampanye</div><div class="text-[10px] text-slate-400">Rekening Khusus Dana Kampanye</div></div>
-                        <span class="font-bold text-amber-300 text-xs sm:text-sm shrink-0">${formatRupiah(gameState.budgetKampanye)}</span>
-                    </div>
+                <div class="space-y-2 text-xs">
+                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex justify-between"><span>Dana Pribadi</span><span class="text-amber-300 font-bold">${formatRupiah(gameState.budgetPribadi)}</span></div>
+                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex justify-between"><span>Dana Partai</span><span class="text-amber-300 font-bold">${formatRupiah(gameState.budgetPartai)}</span></div>
+                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex justify-between"><span>Dana Kampanye</span><span class="text-amber-300 font-bold">${formatRupiah(gameState.budgetKampanye)}</span></div>
                 </div>
             `;
         } else if (type === 'intel') {
-            title = 'Intelijen Rekam Jejak & Bukti Hukum';
+            title = 'Intelijen Rekam Jejak Kompetitor';
             html = `
-                <div class="space-y-3 text-xs">
-                    <p class="text-slate-300 leading-relaxed">Selidiki rekam jejak lawan atau kumpulkan bukti pelanggaran pemilu yang juga memperkuat peluang gugatan sengketa di Mahkamah Konstitusi.</p>
-                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                        <div class="font-bold text-white">Lawan 1: ${gameState.rivalsIntel.rival1.name}</div>
-                        <div class="text-[11px] text-amber-300">Status Temuan: ${gameState.rivalsIntel.rival1.scandal}</div>
-                        <div class="flex flex-col sm:flex-row gap-2 pt-1">
-                            <button onclick="investigateRival('rival1')" class="btn-game px-3 py-2 bg-sky-800 text-white font-bold rounded-lg text-[11px]">🔍 Kumpulkan Bukti & Investigasi</button>
-                            ${gameState.rivalsIntel.rival1.scandal !== 'Belum diinvestigasi' && !gameState.rivalsIntel.rival1.exposed ? `
-                                <button onclick="exposeRival('rival1')" class="btn-game px-3 py-2 bg-red-800 text-white font-bold rounded-lg text-[11px]">📢 Publikasikan ke Media</button>
-                            ` : ''}
+                <div class="space-y-2.5 text-xs">
+                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row justify-between sm:items-center gap-2">
+                        <div>
+                            <div class="font-bold text-white">${gameState.rivalsIntel.rival1.name}</div>
+                            <div class="text-[11px] text-amber-300 mt-0.5">${gameState.rivalsIntel.rival1.scandal}</div>
                         </div>
+                        <button onclick="investigateRival('rival1')" class="btn-game px-3 py-2 bg-red-800 text-white rounded-lg font-bold self-start sm:self-center shrink-0">Investigasi (Rp 20 M)</button>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row justify-between sm:items-center gap-2">
+                        <div>
+                            <div class="font-bold text-white">${gameState.rivalsIntel.rival2.name}</div>
+                            <div class="text-[11px] text-amber-300 mt-0.5">${gameState.rivalsIntel.rival2.scandal}</div>
+                        </div>
+                        <button onclick="investigateRival('rival2')" class="btn-game px-3 py-2 bg-red-800 text-white rounded-lg font-bold self-start sm:self-center shrink-0">Investigasi (Rp 20 M)</button>
                     </div>
                 </div>
             `;
         } else if (type === 'evaluation') {
+            title = 'Evaluasi Lengkap Hasil & Distribusi 84 Dapil';
             const res = gameState.results;
-            title = 'Laporan Evaluasi Hasil Pemilu Lengkap';
             if (!res) {
-                html = `<p class="text-xs text-slate-300">Hasil pemilu belum tersedia. Selesaikan tahapan pemungutan suara terlebih dahulu.</p>`;
+                html = `<div class="text-xs text-slate-300 p-4 text-center">Belum ada hasil pemilu yang direkapitulasi pada periode berjalan.</div>`;
             } else {
                 html = `
-                    <div class="space-y-2.5 text-xs">
-                        <div class="grid grid-cols-3 gap-2">
-                            <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800"><div class="text-[10px] text-slate-400">Total Suara</div><div class="font-bold text-white truncate">${res.playerTotalVotes.toLocaleString('id-ID')}</div></div>
-                            <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800"><div class="text-[10px] text-slate-400">Persentase</div><div class="font-bold text-amber-300">${res.playerPct}%</div></div>
-                            <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800"><div class="text-[10px] text-slate-400">Status Hasil</div><div class="font-bold ${res.won ? 'text-emerald-400' : 'text-rose-400'}">${res.won ? 'MENANG' : 'KALAH'}</div></div>
+                    <div class="space-y-3 text-xs">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800"><div class="text-[10px] text-slate-400">Perolehan Suara</div><div class="font-bold text-emerald-400">${res.playerPct}% (${res.playerTotalVotes.toLocaleString('id-ID')})</div></div>
+                            <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800"><div class="text-[10px] text-slate-400">Wilayah Tertinggi</div><div class="font-bold text-amber-300">${res.highestRegion.name} (${res.highestRegion.pct}%)</div></div>
+                            <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800"><div class="text-[10px] text-slate-400">Wilayah Terendah</div><div class="font-bold text-rose-400">${res.lowestRegion.name} (${res.lowestRegion.pct}%)</div></div>
                         </div>
-                        <div class="text-[10px] font-bold uppercase text-amber-400">Distribusi Suara Per Wilayah (84 Dapil)</div>
-                        <div class="max-h-52 overflow-y-auto space-y-1 pr-1">
+                        <div class="space-y-1 max-h-60 overflow-y-auto pr-1">
                             ${res.regionalBreakdown.map(r => `
-                                <div class="p-2 rounded-lg bg-slate-950 border border-slate-800 flex justify-between gap-2 text-[11px]">
-                                    <span class="truncate">${r.name} (${r.province})</span>
-                                    <span class="font-bold text-emerald-400 shrink-0">${r.pct}%</span>
+                                <div class="p-2 rounded-lg bg-slate-950 border border-slate-800 flex justify-between text-[11px]">
+                                    <span>${r.name} (${r.province})</span>
+                                    <span class="font-bold text-emerald-400">${r.pct}% (${r.votes.toLocaleString('id-ID')} suara)</span>
                                 </div>
                             `).join('')}
                         </div>
@@ -3154,48 +3525,57 @@
                 `;
             }
         } else if (type === 'apbn') {
-            title = 'Ringkasan Pengelolaan APBN Pemerintahan';
+            title = 'Rincian Anggaran Pendapatan dan Belanja Negara (APBN)';
+            const gov = gameState.government;
             html = `
-                <div class="space-y-2 text-xs">
-                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex justify-between gap-2">
-                        <span>Sisa Anggaran Pembangunan Strategis</span>
-                        <strong class="text-amber-300 shrink-0">${formatRupiah(gameState.government.apbnBudget)}</strong>
-                    </div>
-                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex justify-between gap-2">
-                        <span>Pertumbuhan Ekonomi Nasional</span>
-                        <strong class="text-emerald-400 shrink-0">+${gameState.government.economicGrowth.toFixed(1)}%</strong>
+                <div class="space-y-2.5 text-xs">
+                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex justify-between"><span>Sisa Anggaran APBN Tersedia</span><span class="font-bold text-amber-300">${formatRupiah(gov.apbnBudget)}</span></div>
+                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex justify-between"><span>Pertumbuhan Ekonomi Nasional</span><span class="font-bold text-emerald-400">+${gov.economicGrowth.toFixed(1)}% YoY</span></div>
+                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex justify-between"><span>Dukungan Fraksi Parlemen DPR RI</span><span class="font-bold text-sky-400">${gov.dprSupportPct}% Kursi</span></div>
+                </div>
+            `;
+        } else if (type === 'pwa_guide') {
+            title = 'Instalasi Aplikasi Mandiri (PWA)';
+            html = `
+                <div class="space-y-2.5 text-xs text-slate-300 leading-relaxed">
+                    <p>Aplikasi <strong>SIMULASI PEMILU RI</strong> dirancang sebagai <strong>Progressive Web App (PWA) mandiri</strong> dengan dukungan <em>Service Worker</em> sehingga seluruh data, suara, dan progres tersimpan aman serta dapat dijalankan tanpa koneksi internet (offline).</p>
+                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
+                        <div class="font-bold text-amber-300">Cara Memasang sebagai Aplikasi Penuh di HP / Laptop:</div>
+                        <div>• <strong>Android (Chrome):</strong> Tekan ikon titik tiga (⋮) di pojok kanan atas browser → pilih <strong>"Instal aplikasi"</strong> (<em>Install app</em>).</div>
+                        <div>• <strong>iPhone / iPad (Safari):</strong> Tekan tombol <strong>Bagikan (Share)</strong> → pilih <strong>"Tambah ke Layar Utama"</strong>.</div>
+                        <div>• <strong>Windows / Mac (Chrome / Edge):</strong> Klik ikon <strong>Instal Aplikasi</strong> di sisi kanan bilah alamat URL.</div>
                     </div>
                 </div>
             `;
-        } else if (type === 'pwa_guide' || type === 'settings') {
-            title = 'Pengaturan & Status Aplikasi PWA Mandiri';
-            const vol = Math.round(gameState.settings.bgmVolume * 100);
+        } else if (type === 'settings') {
+            title = 'Pengaturan Aplikasi, PWA & Penyimpanan Lokal';
             html = `
                 <div class="space-y-3 text-xs">
-                    <div class="p-3 rounded-xl bg-slate-950 border border-emerald-500/40 space-y-1.5">
-                        <div class="font-bold text-emerald-400">Progressive Web App Mandiri (PWA Bukan Pintasan)</div>
-                        <p class="text-[11px] text-slate-300 leading-relaxed">Aplikasi ini berjalan sebagai <strong>Standalone Progressive Web App</strong> dengan Web App Manifest, Service Worker Cache API, dan penyimpanan data lokal persisten. Setelah terpasang, seluruh fitur simulasi tetap berfungsi penuh tanpa koneksi internet.</p>
-                        <div class="text-[10px] text-amber-300">Status Jaringan: <strong>${isOfflineMode ? 'Offline (Berjalan Penuh dari Cache Lokal)' : 'Online (Tersinkron Lokal)'}</strong></div>
-                        <div class="text-[10px] text-slate-400">Cara Instal di HP (Chrome Android / Safari iOS): Ketuk menu browser (⋮ atau Bagikan) lalu pilih <strong>Instal Aplikasi / Tambahkan ke Layar Utama</strong>.</div>
+                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex justify-between items-center gap-2">
+                        <div>
+                            <div class="font-bold text-white">Status Aplikasi PWA Mandiri</div>
+                            <div class="text-[10px] text-emerald-400">Service Worker Aktif • ${isOfflineMode ? 'Mode Offline Berjalan' : 'Siap Offline'}</div>
+                        </div>
+                        <button onclick="triggerInstallPWA()" class="btn-game px-3 py-2 bg-amber-500 text-slate-950 rounded-lg font-bold shrink-0">📲 Instal PWA</button>
                     </div>
-                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                        <div class="flex justify-between"><span class="font-bold text-white">Volume Musik Latar (BGM)</span><span class="text-amber-300">${vol}%</span></div>
-                        <input type="range" min="0" max="100" value="${vol}" oninput="AudioEngine.setVolume(this.value/100); gameState.settings.bgmVolume=this.value/100;" class="w-full accent-amber-400">
+                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex justify-between items-center gap-2">
+                        <div><div class="font-bold text-white">Simpan Progres Sekarang</div><div class="text-[10px] text-slate-400">Terakhir disimpan: ${gameState.lastSavedAt || 'Otomatis'}</div></div>
+                        <button onclick="manualSaveGame()" class="btn-game px-3 py-2 bg-emerald-600 text-white rounded-lg font-bold shrink-0">💾 Simpan</button>
                     </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button onclick="manualSaveGame(); openFeatureModal('settings');" class="btn-game py-2.5 bg-emerald-600 text-white font-bold rounded-xl">💾 Simpan Progres</button>
-                        <button onclick="resetEntireGame()" class="btn-game py-2.5 bg-red-900 text-white font-bold rounded-xl">Reset Game Baru</button>
+                    <div class="p-3 rounded-xl bg-red-950/30 border border-red-500/40 flex justify-between items-center gap-2">
+                        <div><div class="font-bold text-red-300">Mulai Ulang dari Awal</div><div class="text-[10px] text-slate-400">Hapus data tersimpan dan mulai periode baru.</div></div>
+                        <button onclick="resetEntireGame()" class="btn-game px-3 py-2 bg-red-700 text-white rounded-lg font-bold shrink-0">Reset</button>
                     </div>
                 </div>
             `;
         }
 
         box.innerHTML = `
-            <div class="px-3.5 py-2.5 bg-slate-950 border-b border-slate-800 flex justify-between items-center gap-2 shrink-0">
-                <h3 class="font-display font-bold text-xs text-amber-400 truncate">${title}</h3>
+            <div class="px-4 py-3 bg-slate-950 border-b border-slate-800 flex justify-between items-center shrink-0">
+                <h3 class="font-display font-bold text-xs text-amber-400">${title}</h3>
                 <button onclick="closeModal()" class="w-7 h-7 rounded-lg bg-slate-800 text-slate-300 shrink-0">✕</button>
             </div>
-            <div class="p-3.5 overflow-y-auto">${html}</div>
+            <div class="p-4 overflow-y-auto">${html}</div>
         `;
         overlay.classList.remove('hidden');
         overlay.classList.add('flex');
@@ -3203,32 +3583,26 @@
 
     function investigateRival(key) {
         AudioEngine.playSuccess();
-        gameState.campaignStats.intelCount++;
-        gameState.rivalsIntel[key].scandal = 'Ditemukan bukti dokumentasi ketidaksesuaian rekapitulasi & penyalahgunaan fasilitas.';
-        showToast('Bukti investigasi berhasil dikumpulkan!', 'success');
-        openFeatureModal('intel');
-    }
-
-    function exposeRival(key) {
-        AudioEngine.playAlert();
+        gameState.budgetPribadi = Math.max(0, gameState.budgetPribadi - 20000000000);
+        gameState.rivalsIntel[key].scandal = 'Ditemukan ketidaksesuaian laporan dana & proyek daerah bermasalah.';
         gameState.rivalsIntel[key].exposed = true;
-        gameState.electability = clamp(gameState.electability + 2.5, 1, 90);
-        gameState.integrity = clamp(gameState.integrity - 3, 0, 100);
-        showToast('Temuan dipublikasikan ke media (+2.5% Elektabilitas).', 'info');
-        closeModal();
+        gameState.campaignStats.intelCount++;
+        gameState.electability = clamp(gameState.electability + 1.5, 1, 90);
+        showToast('Investigasi berhasil! Data ini juga memperkuat gugatan MK.', 'success');
+        openFeatureModal('intel');
         render();
     }
 
     function closeModal() {
-        AudioEngine.playClick();
-        document.getElementById('modal-overlay').classList.add('hidden');
-        document.getElementById('modal-overlay').classList.remove('flex');
+        const overlay = document.getElementById('modal-overlay');
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
     }
 
-    window.onload = function () {
+    window.addEventListener('DOMContentLoaded', () => {
         loadSavedGame();
         render();
-    };
+    });
 </script>
 </body>
 </html>
